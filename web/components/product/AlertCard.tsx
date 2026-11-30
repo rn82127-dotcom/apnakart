@@ -1,0 +1,70 @@
+"use client";
+/* eslint-disable @next/next/no-img-element */
+import { useState, useTransition } from "react";
+import { BoxIcon } from "../icons";
+import { toast } from "../Toast";
+import { inr } from "@/lib/format";
+import { createAlert } from "@/app/product/[slug]/actions";
+
+type Channel = "push" | "whatsapp" | "email";
+const CH: [Channel, string][] = [["push", "Notification"], ["whatsapp", "WhatsApp"], ["email", "Email"]];
+
+export function AlertCard({ productId, price, effective }: { productId: string; price: number; effective: number }) {
+  const suggestions = Array.from(new Set([effective, price, Math.max(1, Math.floor((price * 0.8) / 10) * 10 - 1)])).filter((v) => v > 0);
+  const [target, setTarget] = useState<number | "custom">(suggestions[1] ?? suggestions[0]);
+  const [custom, setCustom] = useState("");
+  const [channels, setChannels] = useState<Channel[]>(["push", "email"]);
+  const [email, setEmail] = useState("");
+  const [bis, setBis] = useState(true);
+  const [pending, start] = useTransition();
+
+  const submit = () => {
+    const value = target === "custom" ? Number(custom) : target;
+    if (!value || value <= 0) return toast("Enter a target price");
+    if (channels.includes("email") && !/^\S+@\S+\.\S+$/.test(email)) return toast("Enter your email for email alerts");
+    start(async () => {
+      // TODO: Web Push: register a service worker and pass the PushSubscription as push_sub.
+      // TODO: WhatsApp: needs a WhatsApp Business API provider; channel is stored, sending is not built yet.
+      const res = await createAlert({ productId, targetPrice: value, channels, email: email || null, backInStock: bis });
+      toast(res.ok ? `Alert set at ${inr(value)}${res.mock ? " (preview mode)" : ""}` : res.error ?? "Could not set alert");
+    });
+  };
+
+  return (
+    <div className="pd-card pd-pa" id="alert">
+      <svg className="pd-spk" viewBox="0 0 170 130" fill="none" stroke="#FFD58A" strokeWidth="4" strokeLinecap="round" aria-hidden="true">
+        <path d="M28 30l12 10M20 66h14M150 20l-8 12M160 64h-10" />
+      </svg>
+      <img className="pd-b3" src="/img/bell3d.png" alt="" />
+      <h2>Price Alert</h2>
+      <p>We&apos;ll notify you when the price drops</p>
+      <div className="pd-tc">
+        {suggestions.map((v) => (
+          <button key={v} type="button" className={target === v ? "pd-on" : ""} onClick={() => setTarget(v)}>{inr(v)}</button>
+        ))}
+        <button type="button" className={target === "custom" ? "pd-on" : ""} onClick={() => setTarget("custom")}>Custom</button>
+      </div>
+      {target === "custom" && (
+        <input className="pd-input" type="number" min={1} max={999} placeholder="Target price in ₹" value={custom} onChange={(e) => setCustom(e.target.value)} aria-label="Custom target price" />
+      )}
+      <div className="pd-ck">
+        {CH.map(([k, l]) => (
+          <label key={k}>
+            <input type="checkbox" checked={channels.includes(k)} onChange={() => setChannels((c) => (c.includes(k) ? c.filter((x) => x !== k) : [...c, k]))} />
+            {l}
+          </label>
+        ))}
+      </div>
+      {channels.includes("email") && (
+        <input className="pd-input" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email for alerts" />
+      )}
+      <div className="pd-bis">
+        <span><BoxIcon />Back-in-stock alert</span>
+        <button type="button" className={`pd-sw2${bis ? " pd-on" : ""}`} role="switch" aria-checked={bis} aria-label="Back-in-stock alert" onClick={() => setBis((v) => !v)} />
+      </div>
+      <button type="button" className="pd-bigb pd-buy" style={{ width: "100%", marginTop: 14, position: "relative" }} disabled={pending} onClick={submit}>
+        {pending ? "Saving…" : "Set Alert"}
+      </button>
+    </div>
+  );
+}

@@ -1,0 +1,60 @@
+name: Scrape prices
+
+on:
+  schedule:
+    - cron: "15 * * * *" # hourly, at :15 (UTC)
+  workflow_dispatch:
+    inputs:
+      store:
+        description: "Store to scrape (flipkart, shopsy, jiomart, snapdeal). Empty = all"
+        required: false
+        default: ""
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    concurrency:
+      group: scrape-${{ matrix.store }}
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        store: [flipkart, shopsy, jiomart, snapdeal]
+    defaults:
+      run:
+        working-directory: scraper
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - name: Skip stores not requested
+        id: gate
+        working-directory: .
+        run: |
+          want="${{ github.event.inputs.store }}"
+          if [ -n "$want" ] && [ "$want" != "${{ matrix.store }}" ]; then echo "run=false" >> "$GITHUB_OUTPUT"; else echo "run=true" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scraper/package-lock.json
+
+      - run: npm ci
+        if: steps.gate.outputs.run == 'true'
+
+      - name: Install Chromium (Shopsy only)
+        if: steps.gate.outputs.run == 'true' && matrix.store == 'shopsy'
+        run: npx playwright install --with-deps chromium
+
+      - name: Scrape ${{ matrix.store }}
+        if: steps.gate.outputs.run == 'true'
+        run: npx tsx src/index.ts --store ${{ matrix.store }}

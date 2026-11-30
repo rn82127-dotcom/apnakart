@@ -1,0 +1,23 @@
+{
+  "name": "apnakart-scraper",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "scrape": "tsx src/index.ts",
+    "scrape:flipkart": "tsx src/index.ts --store flipkart",
+    "scrape:shopsy": "tsx src/index.ts --store shopsy",
+    "scrape:jiomart": "tsx src/index.ts --store jiomart",
+    "scrape:snapdeal": "tsx src/index.ts --store snapdeal",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.46.1",
+    "playwright": "^1.48.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  }
+}
