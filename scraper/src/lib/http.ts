@@ -33,3 +33,23 @@ export async function fetchHtml(url: string, { retries = 2, timeoutMs = 20_000 }
   }
   throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
 }
+
+/**
+ * GET through the ApnaKart scrape proxy (Next.js route on Vercel bom1). Auth via x-scrape-secret.
+ * `params` become query-string parameters; the route builds the store URL itself.
+ */
+export async function fetchViaProxy(proxyUrl: string, params: Record<string, string | number>, { timeoutMs = 30_000 } = {}): Promise<string> {
+  if (!config.scrapeSecret) throw new Error("SCRAPE_SECRET is required to use the scrape proxy");
+  const u = new URL(proxyUrl);
+  for (const [k, v] of Object.entries(params)) u.searchParams.set(k, String(v));
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(u, { signal: ctrl.signal, headers: { "x-scrape-secret": config.scrapeSecret } });
+    const body = await res.text();
+    if (!res.ok) throw new Error(`proxy HTTP ${res.status}: ${body.slice(0, 200)}`);
+    return body;
+  } finally {
+    clearTimeout(t);
+  }
+}

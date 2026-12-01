@@ -1,0 +1,2702 @@
+{
+ "snapdeal:true-wireless-earbuds": {
+  "store": "snapdeal",
+  "category": "true-wireless-earbuds",
+  "pagesDone": 5,
+  "items": 85,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:08:00.993Z",
+  "updatedAt": "2026-11-30T13:08:30.525Z"
+ },
+ "flipkart:true-wireless-earbuds": {
+  "store": "flipkart",
+  "category": "true-wireless-earbuds",
+  "pagesDone": 5,
+  "items": 145,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:08:00.864Z",
+  "updatedAt": "2026-11-30T13:08:38.801Z"
+ },
+ "jiomart:true-wireless-earbuds": {
+  "store": "jiomart",
+  "category": "true-wireless-earbuds",
+  "pagesDone": 5,
+  "items": 37,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:08:00.524Z",
+  "updatedAt": "2026-11-30T13:08:36.560Z"
+ },
+ "shopsy:true-wireless-earbuds": {
+  "store": "shopsy",
+  "category": "true-wireless-earbuds",
+  "pagesDone": 5,
+  "items": 96,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:08:00.424Z",
+  "updatedAt": "2026-11-30T13:08:44.961Z"
+ },
+ "snapdeal:neckband-earphones": {
+  "store": "snapdeal",
+  "category": "neckband-earphones",
+  "pagesDone": 10,
+  "items": 153,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:33:15.362Z",
+  "updatedAt": "2026-11-30T09:02:03.812Z"
+ },
+ "jiomart:neckband-earphones": {
+  "store": "jiomart",
+  "category": "neckband-earphones",
+  "pagesDone": 25,
+  "items": 264,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:33:23.835Z",
+  "updatedAt": "2026-11-30T09:10:41.540Z"
+ },
+ "flipkart:neckband-earphones": {
+  "store": "flipkart",
+  "category": "neckband-earphones",
+  "pagesDone": 25,
+  "items": 635,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:33:21.664Z",
+  "updatedAt": "2026-11-30T09:07:11.444Z"
+ },
+ "shopsy:neckband-earphones": {
+  "store": "shopsy",
+  "category": "neckband-earphones",
+  "pagesDone": 12,
+  "items": 262,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:33:25.748Z",
+  "updatedAt": "2026-11-30T09:08:40.594Z"
+ },
+ "snapdeal:wired-earphones": {
+  "store": "snapdeal",
+  "category": "wired-earphones",
+  "pagesDone": 4,
+  "items": 49,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:12:32.704Z",
+  "updatedAt": "2026-11-30T13:12:49.158Z"
+ },
+ "flipkart:wired-earphones": {
+  "store": "flipkart",
+  "category": "wired-earphones",
+  "pagesDone": 10,
+  "items": 278,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:13:01.323Z",
+  "updatedAt": "2026-11-30T13:15:08.289Z"
+ },
+ "jiomart:wired-earphones": {
+  "store": "jiomart",
+  "category": "wired-earphones",
+  "pagesDone": 10,
+  "items": 106,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:13:04.221Z",
+  "updatedAt": "2026-11-30T13:15:05.303Z"
+ },
+ "snapdeal:bluetooth-speakers": {
+  "store": "snapdeal",
+  "category": "bluetooth-speakers",
+  "pagesDone": 25,
+  "items": 377,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:34:06.614Z",
+  "updatedAt": "2026-11-30T09:04:06.049Z"
+ },
+ "shopsy:wired-earphones": {
+  "store": "shopsy",
+  "category": "wired-earphones",
+  "pagesDone": 6,
+  "items": 135,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:13:00.969Z",
+  "updatedAt": "2026-11-30T13:14:02.985Z"
+ },
+ "flipkart:bluetooth-speakers": {
+  "store": "flipkart",
+  "category": "bluetooth-speakers",
+  "pagesDone": 25,
+  "items": 673,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:34:25.166Z",
+  "updatedAt": "2026-11-30T09:11:24.880Z"
+ },
+ "jiomart:bluetooth-speakers": {
+  "store": "jiomart",
+  "category": "bluetooth-speakers",
+  "pagesDone": 25,
+  "items": 230,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:34:35.664Z",
+  "updatedAt": "2026-11-30T09:15:22.475Z"
+ },
+ "snapdeal:chargers-cables": {
+  "store": "snapdeal",
+  "category": "chargers-cables",
+  "pagesDone": 22,
+  "items": 335,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:34:38.653Z",
+  "updatedAt": "2026-11-30T09:05:44.749Z"
+ },
+ "shopsy:bluetooth-speakers": {
+  "store": "shopsy",
+  "category": "bluetooth-speakers",
+  "pagesDone": 12,
+  "items": 212,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:34:45.023Z",
+  "updatedAt": "2026-11-30T09:10:04.488Z"
+ },
+ "flipkart:chargers-cables": {
+  "store": "flipkart",
+  "category": "chargers-cables",
+  "pagesDone": 25,
+  "items": 670,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:34:58.448Z",
+  "updatedAt": "2026-11-30T09:13:36.023Z"
+ },
+ "snapdeal:earrings": {
+  "store": "snapdeal",
+  "category": "earrings",
+  "pagesDone": 5,
+  "items": 87,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:08:30.531Z",
+  "updatedAt": "2026-11-30T13:08:59.756Z"
+ },
+ "jiomart:chargers-cables": {
+  "store": "jiomart",
+  "category": "chargers-cables",
+  "pagesDone": 25,
+  "items": 298,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:35:13.344Z",
+  "updatedAt": "2026-11-30T09:17:43.879Z"
+ },
+ "shopsy:chargers-cables": {
+  "store": "shopsy",
+  "category": "chargers-cables",
+  "pagesDone": 4,
+  "items": 101,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:35:20.327Z",
+  "updatedAt": "2026-11-30T08:35:52.911Z"
+ },
+ "flipkart:earrings": {
+  "store": "flipkart",
+  "category": "earrings",
+  "pagesDone": 5,
+  "items": 172,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:08:38.807Z",
+  "updatedAt": "2026-11-30T13:09:33.998Z"
+ },
+ "snapdeal:necklaces": {
+  "store": "snapdeal",
+  "category": "necklaces",
+  "pagesDone": 10,
+  "items": 160,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:12:49.168Z",
+  "updatedAt": "2026-11-30T13:14:05.223Z"
+ },
+ "jiomart:earrings": {
+  "store": "jiomart",
+  "category": "earrings",
+  "pagesDone": 5,
+  "items": 60,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:08:36.565Z",
+  "updatedAt": "2026-11-30T13:09:24.467Z"
+ },
+ "shopsy:earrings": {
+  "store": "shopsy",
+  "category": "earrings",
+  "pagesDone": 5,
+  "items": 140,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:08:44.966Z",
+  "updatedAt": "2026-11-30T13:09:34.898Z"
+ },
+ "flipkart:necklaces": {
+  "store": "flipkart",
+  "category": "necklaces",
+  "pagesDone": 10,
+  "items": 251,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:15:08.296Z",
+  "updatedAt": "2026-11-30T13:16:29.648Z"
+ },
+ "snapdeal:bangles-bracelets": {
+  "store": "snapdeal",
+  "category": "bangles-bracelets",
+  "pagesDone": 25,
+  "items": 333,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:36:18.413Z",
+  "updatedAt": "2026-11-30T09:11:44.085Z"
+ },
+ "shopsy:necklaces": {
+  "store": "shopsy",
+  "category": "necklaces",
+  "pagesDone": 6,
+  "items": 134,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:14:02.992Z",
+  "updatedAt": "2026-11-30T13:15:27.273Z"
+ },
+ "jiomart:necklaces": {
+  "store": "jiomart",
+  "category": "necklaces",
+  "pagesDone": 10,
+  "items": 112,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:15:05.308Z",
+  "updatedAt": "2026-11-30T13:16:24.716Z"
+ },
+ "flipkart:bangles-bracelets": {
+  "store": "flipkart",
+  "category": "bangles-bracelets",
+  "pagesDone": 25,
+  "items": 657,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:36:51.046Z",
+  "updatedAt": "2026-11-30T09:20:37.393Z"
+ },
+ "snapdeal:rings": {
+  "store": "snapdeal",
+  "category": "rings",
+  "pagesDone": 25,
+  "items": 385,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:36:48.703Z",
+  "updatedAt": "2026-11-30T09:13:45.176Z"
+ },
+ "jiomart:bangles-bracelets": {
+  "store": "jiomart",
+  "category": "bangles-bracelets",
+  "pagesDone": 25,
+  "items": 217,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:37:04.547Z",
+  "updatedAt": "2026-11-30T09:25:10.724Z"
+ },
+ "shopsy:bangles-bracelets": {
+  "store": "shopsy",
+  "category": "bangles-bracelets",
+  "pagesDone": 11,
+  "items": 263,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:37:07.534Z",
+  "updatedAt": "2026-11-30T09:12:16.519Z"
+ },
+ "flipkart:rings": {
+  "store": "flipkart",
+  "category": "rings",
+  "pagesDone": 25,
+  "items": 594,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:37:22.309Z",
+  "updatedAt": "2026-11-30T09:22:58.577Z"
+ },
+ "snapdeal:anklets": {
+  "store": "snapdeal",
+  "category": "anklets",
+  "pagesDone": 25,
+  "items": 367,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:37:25.096Z",
+  "updatedAt": "2026-11-30T09:15:48.280Z"
+ },
+ "jiomart:rings": {
+  "store": "jiomart",
+  "category": "rings",
+  "pagesDone": 25,
+  "items": 258,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:37:45.360Z",
+  "updatedAt": "2026-11-30T09:27:34.475Z"
+ },
+ "shopsy:rings": {
+  "store": "shopsy",
+  "category": "rings",
+  "pagesDone": 11,
+  "items": 203,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:37:46.461Z",
+  "updatedAt": "2026-11-30T09:13:05.012Z"
+ },
+ "flipkart:anklets": {
+  "store": "flipkart",
+  "category": "anklets",
+  "pagesDone": 25,
+  "items": 615,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:37:55.499Z",
+  "updatedAt": "2026-11-30T09:24:59.370Z"
+ },
+ "snapdeal:jewellery-sets": {
+  "store": "snapdeal",
+  "category": "jewellery-sets",
+  "pagesDone": 10,
+  "items": 167,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:14:05.230Z",
+  "updatedAt": "2026-11-30T13:15:39.984Z"
+ },
+ "jiomart:anklets": {
+  "store": "jiomart",
+  "category": "anklets",
+  "pagesDone": 25,
+  "items": 242,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:38:19.182Z",
+  "updatedAt": "2026-11-30T09:29:55.901Z"
+ },
+ "snapdeal:men-tshirts": {
+  "store": "snapdeal",
+  "category": "men-tshirts",
+  "pagesDone": 5,
+  "items": 87,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:08:59.765Z",
+  "updatedAt": "2026-11-30T13:09:41.738Z"
+ },
+ "shopsy:anklets": {
+  "store": "shopsy",
+  "category": "anklets",
+  "pagesDone": 10,
+  "items": 269,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:38:24.694Z",
+  "updatedAt": "2026-11-30T09:13:37.995Z"
+ },
+ "flipkart:jewellery-sets": {
+  "store": "flipkart",
+  "category": "jewellery-sets",
+  "pagesDone": 10,
+  "items": 358,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:16:29.653Z",
+  "updatedAt": "2026-11-30T13:17:48.492Z"
+ },
+ "jiomart:jewellery-sets": {
+  "store": "jiomart",
+  "category": "jewellery-sets",
+  "pagesDone": 10,
+  "items": 111,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:16:24.722Z",
+  "updatedAt": "2026-11-30T13:17:41.950Z"
+ },
+ "snapdeal:men-shirts": {
+  "store": "snapdeal",
+  "category": "men-shirts",
+  "pagesDone": 25,
+  "items": 384,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:38:58.112Z",
+  "updatedAt": "2026-11-30T09:22:11.626Z"
+ },
+ "shopsy:jewellery-sets": {
+  "store": "shopsy",
+  "category": "jewellery-sets",
+  "pagesDone": 7,
+  "items": 140,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:15:27.279Z",
+  "updatedAt": "2026-11-30T13:16:27.881Z"
+ },
+ "flipkart:men-tshirts": {
+  "store": "flipkart",
+  "category": "men-tshirts",
+  "pagesDone": 5,
+  "items": 132,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:09:34.006Z",
+  "updatedAt": "2026-11-30T13:10:13.424Z"
+ },
+ "snapdeal:women-kurtis": {
+  "store": "snapdeal",
+  "category": "women-kurtis",
+  "pagesDone": 5,
+  "items": 90,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:09:41.745Z",
+  "updatedAt": "2026-11-30T13:10:15.912Z"
+ },
+ "jiomart:men-tshirts": {
+  "store": "jiomart",
+  "category": "men-tshirts",
+  "pagesDone": 5,
+  "items": 52,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:09:24.474Z",
+  "updatedAt": "2026-11-30T13:10:09.003Z"
+ },
+ "flipkart:men-shirts": {
+  "store": "flipkart",
+  "category": "men-shirts",
+  "pagesDone": 25,
+  "items": 629,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:39:49.915Z",
+  "updatedAt": "2026-11-30T09:31:48.030Z"
+ },
+ "shopsy:men-tshirts": {
+  "store": "shopsy",
+  "category": "men-tshirts",
+  "pagesDone": 5,
+  "items": 135,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:09:34.904Z",
+  "updatedAt": "2026-11-30T13:10:17.377Z"
+ },
+ "snapdeal:women-tops": {
+  "store": "snapdeal",
+  "category": "women-tops",
+  "pagesDone": 10,
+  "items": 176,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:15:39.991Z",
+  "updatedAt": "2026-11-30T13:16:41.314Z"
+ },
+ "jiomart:men-shirts": {
+  "store": "jiomart",
+  "category": "men-shirts",
+  "pagesDone": 25,
+  "items": 280,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:40:07.253Z",
+  "updatedAt": "2026-11-30T09:37:25.610Z"
+ },
+ "flipkart:women-kurtis": {
+  "store": "flipkart",
+  "category": "women-kurtis",
+  "pagesDone": 5,
+  "items": 181,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:10:13.428Z",
+  "updatedAt": "2026-11-30T13:10:51.930Z"
+ },
+ "shopsy:men-shirts": {
+  "store": "shopsy",
+  "category": "men-shirts",
+  "pagesDone": 12,
+  "items": 274,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:40:35.520Z",
+  "updatedAt": "2026-11-30T09:16:15.782Z"
+ },
+ "snapdeal:sarees": {
+  "store": "snapdeal",
+  "category": "sarees",
+  "pagesDone": 25,
+  "items": 400,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:40:37.187Z",
+  "updatedAt": "2026-11-30T09:28:23.753Z"
+ },
+ "jiomart:women-kurtis": {
+  "store": "jiomart",
+  "category": "women-kurtis",
+  "pagesDone": 5,
+  "items": 58,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:10:09.009Z",
+  "updatedAt": "2026-11-30T13:10:47.829Z"
+ },
+ "flipkart:women-tops": {
+  "store": "flipkart",
+  "category": "women-tops",
+  "pagesDone": 10,
+  "items": 244,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:17:48.500Z",
+  "updatedAt": "2026-11-30T13:19:03.173Z"
+ },
+ "snapdeal:leggings": {
+  "store": "snapdeal",
+  "category": "leggings",
+  "pagesDone": 25,
+  "items": 376,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:41:07.328Z",
+  "updatedAt": "2026-11-30T09:30:23.939Z"
+ },
+ "shopsy:women-kurtis": {
+  "store": "shopsy",
+  "category": "women-kurtis",
+  "pagesDone": 5,
+  "items": 135,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:10:17.381Z",
+  "updatedAt": "2026-11-30T13:11:05.517Z"
+ },
+ "jiomart:women-tops": {
+  "store": "jiomart",
+  "category": "women-tops",
+  "pagesDone": 10,
+  "items": 106,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:17:41.956Z",
+  "updatedAt": "2026-11-30T13:19:03.967Z"
+ },
+ "flipkart:sarees": {
+  "store": "flipkart",
+  "category": "sarees",
+  "pagesDone": 25,
+  "items": 905,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:41:33.261Z",
+  "updatedAt": "2026-11-30T09:38:48.939Z"
+ },
+ "snapdeal:kids-wear": {
+  "store": "snapdeal",
+  "category": "kids-wear",
+  "pagesDone": 25,
+  "items": 413,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:41:40.287Z",
+  "updatedAt": "2026-11-30T09:32:35.312Z"
+ },
+ "shopsy:women-tops": {
+  "store": "shopsy",
+  "category": "women-tops",
+  "pagesDone": 6,
+  "items": 130,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:16:27.887Z",
+  "updatedAt": "2026-11-30T13:17:15.360Z"
+ },
+ "jiomart:sarees": {
+  "store": "jiomart",
+  "category": "sarees",
+  "pagesDone": 25,
+  "items": 164,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:42:04.295Z",
+  "updatedAt": "2026-11-30T09:45:06.871Z"
+ },
+ "flipkart:leggings": {
+  "store": "flipkart",
+  "category": "leggings",
+  "pagesDone": 3,
+  "items": 65,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:42:08.304Z",
+  "updatedAt": "2026-11-30T08:42:28.659Z"
+ },
+ "snapdeal:kitchen-tools": {
+  "store": "snapdeal",
+  "category": "kitchen-tools",
+  "pagesDone": 10,
+  "items": 160,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:16:41.319Z",
+  "updatedAt": "2026-11-30T13:17:37.147Z"
+ },
+ "shopsy:sarees": {
+  "store": "shopsy",
+  "category": "sarees",
+  "pagesDone": 10,
+  "items": 247,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:42:26.413Z",
+  "updatedAt": "2026-11-30T09:17:53.115Z"
+ },
+ "flipkart:kids-wear": {
+  "store": "flipkart",
+  "category": "kids-wear",
+  "pagesDone": 25,
+  "items": 603,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:42:28.664Z",
+  "updatedAt": "2026-11-30T09:40:57.471Z"
+ },
+ "jiomart:leggings": {
+  "store": "jiomart",
+  "category": "leggings",
+  "pagesDone": 25,
+  "items": 270,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:42:42.948Z",
+  "updatedAt": "2026-11-30T09:47:36.304Z"
+ },
+ "snapdeal:storage-containers": {
+  "store": "snapdeal",
+  "category": "storage-containers",
+  "pagesDone": 25,
+  "items": 387,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:42:44.788Z",
+  "updatedAt": "2026-11-30T09:36:43.712Z"
+ },
+ "flipkart:kitchen-tools": {
+  "store": "flipkart",
+  "category": "kitchen-tools",
+  "pagesDone": 10,
+  "items": 286,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:19:03.179Z",
+  "updatedAt": "2026-11-30T13:20:22.178Z"
+ },
+ "shopsy:leggings": {
+  "store": "shopsy",
+  "category": "leggings",
+  "pagesDone": 10,
+  "items": 197,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:43:06.771Z",
+  "updatedAt": "2026-11-30T09:18:26.664Z"
+ },
+ "snapdeal:water-bottles": {
+  "store": "snapdeal",
+  "category": "water-bottles",
+  "pagesDone": 25,
+  "items": 391,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:43:15.313Z",
+  "updatedAt": "2026-11-30T09:38:44.088Z"
+ },
+ "jiomart:kids-wear": {
+  "store": "jiomart",
+  "category": "kids-wear",
+  "pagesDone": 25,
+  "items": 264,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:43:22.276Z",
+  "updatedAt": "2026-11-30T09:49:56.449Z"
+ },
+ "flipkart:storage-containers": {
+  "store": "flipkart",
+  "category": "storage-containers",
+  "pagesDone": 25,
+  "items": 611,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:43:37.664Z",
+  "updatedAt": "2026-11-30T09:45:44.501Z"
+ },
+ "shopsy:kids-wear": {
+  "store": "shopsy",
+  "category": "kids-wear",
+  "pagesDone": 5,
+  "items": 121,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:43:42.890Z",
+  "updatedAt": "2026-11-30T08:44:20.992Z"
+ },
+ "snapdeal:lunch-boxes": {
+  "store": "snapdeal",
+  "category": "lunch-boxes",
+  "pagesDone": 25,
+  "items": 380,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:43:48.818Z",
+  "updatedAt": "2026-11-30T09:40:43.856Z"
+ },
+ "jiomart:kitchen-tools": {
+  "store": "jiomart",
+  "category": "kitchen-tools",
+  "pagesDone": 10,
+  "items": 117,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:19:03.972Z",
+  "updatedAt": "2026-11-30T13:20:24.757Z"
+ },
+ "flipkart:water-bottles": {
+  "store": "flipkart",
+  "category": "water-bottles",
+  "pagesDone": 25,
+  "items": 814,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:44:08.451Z",
+  "updatedAt": "2026-11-30T09:47:47.780Z"
+ },
+ "shopsy:kitchen-tools": {
+  "store": "shopsy",
+  "category": "kitchen-tools",
+  "pagesDone": 6,
+  "items": 150,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:17:15.367Z",
+  "updatedAt": "2026-11-30T13:18:05.472Z"
+ },
+ "snapdeal:cookware": {
+  "store": "snapdeal",
+  "category": "cookware",
+  "pagesDone": 10,
+  "items": 160,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:17:37.153Z",
+  "updatedAt": "2026-11-30T13:18:38.434Z"
+ },
+ "flipkart:lunch-boxes": {
+  "store": "flipkart",
+  "category": "lunch-boxes",
+  "pagesDone": 25,
+  "items": 900,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:44:42.088Z",
+  "updatedAt": "2026-11-30T09:49:57.525Z"
+ },
+ "jiomart:storage-containers": {
+  "store": "jiomart",
+  "category": "storage-containers",
+  "pagesDone": 25,
+  "items": 253,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:44:41.511Z",
+  "updatedAt": "2026-11-30T09:55:06.916Z"
+ },
+ "snapdeal:back-covers": {
+  "store": "snapdeal",
+  "category": "back-covers",
+  "pagesDone": 5,
+  "items": 93,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:10:15.921Z",
+  "updatedAt": "2026-11-30T13:10:51.639Z"
+ },
+ "shopsy:storage-containers": {
+  "store": "shopsy",
+  "category": "storage-containers",
+  "pagesDone": 11,
+  "items": 253,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:44:59.113Z",
+  "updatedAt": "2026-11-30T09:19:51.120Z"
+ },
+ "flipkart:cookware": {
+  "store": "flipkart",
+  "category": "cookware",
+  "pagesDone": 10,
+  "items": 239,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:20:22.183Z",
+  "updatedAt": "2026-11-30T13:21:37.051Z"
+ },
+ "jiomart:water-bottles": {
+  "store": "jiomart",
+  "category": "water-bottles",
+  "pagesDone": 25,
+  "items": 282,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:45:22.881Z",
+  "updatedAt": "2026-11-30T09:57:33.627Z"
+ },
+ "snapdeal:screen-guards": {
+  "store": "snapdeal",
+  "category": "screen-guards",
+  "pagesDone": 2,
+  "items": 1,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:45:30.555Z",
+  "updatedAt": "2026-11-30T08:45:42.422Z"
+ },
+ "snapdeal:mobile-holders": {
+  "store": "snapdeal",
+  "category": "mobile-holders",
+  "pagesDone": 25,
+  "items": 396,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:45:42.426Z",
+  "updatedAt": "2026-11-30T09:45:08.271Z"
+ },
+ "shopsy:water-bottles": {
+  "store": "shopsy",
+  "category": "water-bottles",
+  "pagesDone": 10,
+  "items": 348,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:45:43.382Z",
+  "updatedAt": "2026-11-30T09:20:25.787Z"
+ },
+ "flipkart:back-covers": {
+  "store": "flipkart",
+  "category": "back-covers",
+  "pagesDone": 5,
+  "items": 175,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:10:51.935Z",
+  "updatedAt": "2026-11-30T13:11:31.597Z"
+ },
+ "jiomart:lunch-boxes": {
+  "store": "jiomart",
+  "category": "lunch-boxes",
+  "pagesDone": 25,
+  "items": 278,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:46:04.828Z",
+  "updatedAt": "2026-11-30T09:59:46.461Z"
+ },
+ "snapdeal:lipstick": {
+  "store": "snapdeal",
+  "category": "lipstick",
+  "pagesDone": 10,
+  "items": 163,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:18:38.440Z",
+  "updatedAt": "2026-11-30T13:19:32.060Z"
+ },
+ "flipkart:screen-guards": {
+  "store": "flipkart",
+  "category": "screen-guards",
+  "pagesDone": 25,
+  "items": 691,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:46:25.420Z",
+  "updatedAt": "2026-11-30T09:56:34.006Z"
+ },
+ "shopsy:lunch-boxes": {
+  "store": "shopsy",
+  "category": "lunch-boxes",
+  "pagesDone": 12,
+  "items": 256,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:46:24.267Z",
+  "updatedAt": "2026-11-30T09:21:18.137Z"
+ },
+ "jiomart:cookware": {
+  "store": "jiomart",
+  "category": "cookware",
+  "pagesDone": 10,
+  "items": 99,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:20:24.763Z",
+  "updatedAt": "2026-11-30T13:21:40.042Z"
+ },
+ "snapdeal:face-wash": {
+  "store": "snapdeal",
+  "category": "face-wash",
+  "pagesDone": 25,
+  "items": 369,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:46:42.353Z",
+  "updatedAt": "2026-11-30T09:49:33.780Z"
+ },
+ "flipkart:mobile-holders": {
+  "store": "flipkart",
+  "category": "mobile-holders",
+  "pagesDone": 25,
+  "items": 659,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:46:58.210Z",
+  "updatedAt": "2026-11-30T09:58:32.422Z"
+ },
+ "shopsy:cookware": {
+  "store": "shopsy",
+  "category": "cookware",
+  "pagesDone": 7,
+  "items": 127,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:18:05.478Z",
+  "updatedAt": "2026-11-30T13:19:00.386Z"
+ },
+ "snapdeal:skincare": {
+  "store": "snapdeal",
+  "category": "skincare",
+  "pagesDone": 25,
+  "items": 391,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:47:17.627Z",
+  "updatedAt": "2026-11-30T09:51:44.410Z"
+ },
+ "jiomart:back-covers": {
+  "store": "jiomart",
+  "category": "back-covers",
+  "pagesDone": 5,
+  "items": 51,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:10:47.835Z",
+  "updatedAt": "2026-11-30T13:11:27.214Z"
+ },
+ "flipkart:lipstick": {
+  "store": "flipkart",
+  "category": "lipstick",
+  "pagesDone": 10,
+  "items": 344,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:21:37.062Z",
+  "updatedAt": "2026-11-30T13:22:46.777Z"
+ },
+ "shopsy:back-covers": {
+  "store": "shopsy",
+  "category": "back-covers",
+  "pagesDone": 5,
+  "items": 137,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:11:05.527Z",
+  "updatedAt": "2026-11-30T13:11:47.616Z"
+ },
+ "snapdeal:hair-care": {
+  "store": "snapdeal",
+  "category": "hair-care",
+  "pagesDone": 25,
+  "items": 386,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:47:50.477Z",
+  "updatedAt": "2026-11-30T09:53:43.284Z"
+ },
+ "jiomart:screen-guards": {
+  "store": "jiomart",
+  "category": "screen-guards",
+  "pagesDone": 25,
+  "items": 289,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:47:52.984Z",
+  "updatedAt": "2026-11-30T10:07:20.798Z"
+ },
+ "flipkart:face-wash": {
+  "store": "flipkart",
+  "category": "face-wash",
+  "pagesDone": 25,
+  "items": 941,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:48:01.295Z",
+  "updatedAt": "2026-11-30T10:03:22.216Z"
+ },
+ "snapdeal:makeup-kits": {
+  "store": "snapdeal",
+  "category": "makeup-kits",
+  "pagesDone": 10,
+  "items": 156,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:19:32.065Z",
+  "updatedAt": "2026-11-30T13:20:38.008Z"
+ },
+ "shopsy:screen-guards": {
+  "store": "shopsy",
+  "category": "screen-guards",
+  "pagesDone": 11,
+  "items": 240,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:48:23.537Z",
+  "updatedAt": "2026-11-30T09:22:43.630Z"
+ },
+ "flipkart:skincare": {
+  "store": "flipkart",
+  "category": "skincare",
+  "pagesDone": 25,
+  "items": 929,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:48:32.378Z",
+  "updatedAt": "2026-11-30T10:05:38.236Z"
+ },
+ "jiomart:mobile-holders": {
+  "store": "jiomart",
+  "category": "mobile-holders",
+  "pagesDone": 25,
+  "items": 295,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:48:32.480Z",
+  "updatedAt": "2026-11-30T10:09:48.214Z"
+ },
+ "snapdeal:perfumes": {
+  "store": "snapdeal",
+  "category": "perfumes",
+  "pagesDone": 25,
+  "items": 396,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:48:54.993Z",
+  "updatedAt": "2026-11-30T09:57:49.641Z"
+ },
+ "shopsy:mobile-holders": {
+  "store": "shopsy",
+  "category": "mobile-holders",
+  "pagesDone": 10,
+  "items": 255,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:49:01.496Z",
+  "updatedAt": "2026-11-30T09:23:17.137Z"
+ },
+ "jiomart:lipstick": {
+  "store": "jiomart",
+  "category": "lipstick",
+  "pagesDone": 10,
+  "items": 119,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:21:40.047Z",
+  "updatedAt": "2026-11-30T13:22:52.706Z"
+ },
+ "flipkart:hair-care": {
+  "store": "flipkart",
+  "category": "hair-care",
+  "pagesDone": 25,
+  "items": 947,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:49:11.453Z",
+  "updatedAt": "2026-11-30T10:07:47.522Z"
+ },
+ "snapdeal:soft-toys": {
+  "store": "snapdeal",
+  "category": "soft-toys",
+  "pagesDone": 2,
+  "items": 14,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:49:25.296Z",
+  "updatedAt": "2026-11-30T08:49:36.912Z"
+ },
+ "snapdeal:educational-toys": {
+  "store": "snapdeal",
+  "category": "educational-toys",
+  "pagesDone": 25,
+  "items": 361,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:49:36.921Z",
+  "updatedAt": "2026-11-30T09:59:46.956Z"
+ },
+ "flipkart:makeup-kits": {
+  "store": "flipkart",
+  "category": "makeup-kits",
+  "pagesDone": 10,
+  "items": 336,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:22:46.783Z",
+  "updatedAt": "2026-11-30T13:23:55.245Z"
+ },
+ "shopsy:lipstick": {
+  "store": "shopsy",
+  "category": "lipstick",
+  "pagesDone": 10,
+  "items": 155,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:19:00.393Z",
+  "updatedAt": "2026-11-30T13:20:06.937Z"
+ },
+ "jiomart:face-wash": {
+  "store": "jiomart",
+  "category": "face-wash",
+  "pagesDone": 25,
+  "items": 297,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:49:41.949Z",
+  "updatedAt": "2026-11-30T10:14:36.441Z"
+ },
+ "snapdeal:rc-toys": {
+  "store": "snapdeal",
+  "category": "rc-toys",
+  "pagesDone": 2,
+  "items": 7,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:20:38.014Z",
+  "updatedAt": "2026-11-30T13:20:48.616Z"
+ },
+ "flipkart:perfumes": {
+  "store": "flipkart",
+  "category": "perfumes",
+  "pagesDone": 25,
+  "items": 959,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:50:09.212Z",
+  "updatedAt": "2026-11-30T10:12:11.570Z"
+ },
+ "snapdeal:puzzles-games": {
+  "store": "snapdeal",
+  "category": "puzzles-games",
+  "pagesDone": 2,
+  "items": 17,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:50:13.424Z",
+  "updatedAt": "2026-11-30T08:50:24.881Z"
+ },
+ "shopsy:face-wash": {
+  "store": "shopsy",
+  "category": "face-wash",
+  "pagesDone": 25,
+  "items": 481,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:50:15.784Z",
+  "updatedAt": "2026-11-30T09:26:45.002Z"
+ },
+ "jiomart:skincare": {
+  "store": "jiomart",
+  "category": "skincare",
+  "pagesDone": 25,
+  "items": 273,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:50:14.271Z",
+  "updatedAt": "2026-11-30T10:16:56.266Z"
+ },
+ "snapdeal:wall-decor": {
+  "store": "snapdeal",
+  "category": "wall-decor",
+  "pagesDone": 25,
+  "items": 363,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:50:24.885Z",
+  "updatedAt": "2026-11-30T10:02:02.328Z"
+ },
+ "flipkart:soft-toys": {
+  "store": "flipkart",
+  "category": "soft-toys",
+  "pagesDone": 25,
+  "items": 738,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:50:40.718Z",
+  "updatedAt": "2026-11-30T10:14:19.721Z"
+ },
+ "jiomart:hair-care": {
+  "store": "jiomart",
+  "category": "hair-care",
+  "pagesDone": 25,
+  "items": 289,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:50:47.563Z",
+  "updatedAt": "2026-11-30T10:19:16.824Z"
+ },
+ "snapdeal:artificial-plants": {
+  "store": "snapdeal",
+  "category": "artificial-plants",
+  "pagesDone": 25,
+  "items": 396,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:50:54.083Z",
+  "updatedAt": "2026-11-30T10:04:20.682Z"
+ },
+ "shopsy:skincare": {
+  "store": "shopsy",
+  "category": "skincare",
+  "pagesDone": 25,
+  "items": 877,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:50:55.585Z",
+  "updatedAt": "2026-11-30T09:29:19.232Z"
+ },
+ "flipkart:educational-toys": {
+  "store": "flipkart",
+  "category": "educational-toys",
+  "pagesDone": 25,
+  "items": 671,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:51:11.480Z",
+  "updatedAt": "2026-11-30T10:16:40.946Z"
+ },
+ "jiomart:makeup-kits": {
+  "store": "jiomart",
+  "category": "makeup-kits",
+  "pagesDone": 10,
+  "items": 113,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:22:52.715Z",
+  "updatedAt": "2026-11-30T13:24:01.524Z"
+ },
+ "snapdeal:cushion-covers": {
+  "store": "snapdeal",
+  "category": "cushion-covers",
+  "pagesDone": 10,
+  "items": 162,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:20:48.622Z",
+  "updatedAt": "2026-11-30T13:21:44.114Z"
+ },
+ "shopsy:hair-care": {
+  "store": "shopsy",
+  "category": "hair-care",
+  "pagesDone": 25,
+  "items": 442,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:51:31.894Z",
+  "updatedAt": "2026-11-30T09:31:50.545Z"
+ },
+ "flipkart:rc-toys": {
+  "store": "flipkart",
+  "category": "rc-toys",
+  "pagesDone": 1,
+  "items": 40,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:23:55.273Z",
+  "updatedAt": "2026-11-30T13:24:03.621Z"
+ },
+ "snapdeal:bedsheets": {
+  "store": "snapdeal",
+  "category": "bedsheets",
+  "pagesDone": 25,
+  "items": 384,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:51:56.857Z",
+  "updatedAt": "2026-11-30T10:08:36.393Z"
+ },
+ "jiomart:perfumes": {
+  "store": "jiomart",
+  "category": "perfumes",
+  "pagesDone": 25,
+  "items": 287,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:52:02.136Z",
+  "updatedAt": "2026-11-30T10:24:03.025Z"
+ },
+ "shopsy:makeup-kits": {
+  "store": "shopsy",
+  "category": "makeup-kits",
+  "pagesDone": 6,
+  "items": 149,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:20:06.943Z",
+  "updatedAt": "2026-11-30T13:20:55.865Z"
+ },
+ "flipkart:puzzles-games": {
+  "store": "flipkart",
+  "category": "puzzles-games",
+  "pagesDone": 25,
+  "items": 615,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:52:17.209Z",
+  "updatedAt": "2026-11-30T10:20:55.801Z"
+ },
+ "snapdeal:decor-lights": {
+  "store": "snapdeal",
+  "category": "decor-lights",
+  "pagesDone": 25,
+  "items": 412,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:52:26.092Z",
+  "updatedAt": "2026-11-30T10:10:38.523Z"
+ },
+ "jiomart:soft-toys": {
+  "store": "jiomart",
+  "category": "soft-toys",
+  "pagesDone": 9,
+  "items": 108,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:52:38.412Z",
+  "updatedAt": "2026-11-30T10:24:33.678Z"
+ },
+ "shopsy:perfumes": {
+  "store": "shopsy",
+  "category": "perfumes",
+  "pagesDone": 10,
+  "items": 251,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:52:45.650Z",
+  "updatedAt": "2026-11-30T09:33:10.748Z"
+ },
+ "flipkart:wall-decor": {
+  "store": "flipkart",
+  "category": "wall-decor",
+  "pagesDone": 25,
+  "items": 642,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:52:51.738Z",
+  "updatedAt": "2026-11-30T10:23:15.168Z"
+ },
+ "snapdeal:men-sneakers": {
+  "store": "snapdeal",
+  "category": "men-sneakers",
+  "pagesDone": 25,
+  "items": 368,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:52:55.002Z",
+  "updatedAt": "2026-11-30T10:12:31.923Z"
+ },
+ "jiomart:educational-toys": {
+  "store": "jiomart",
+  "category": "educational-toys",
+  "pagesDone": 5,
+  "items": 58,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:53:12.634Z",
+  "updatedAt": "2026-11-30T08:53:47.960Z"
+ },
+ "flipkart:artificial-plants": {
+  "store": "flipkart",
+  "category": "artificial-plants",
+  "pagesDone": 16,
+  "items": 405,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:53:21.336Z",
+  "updatedAt": "2026-11-30T10:24:35.113Z"
+ },
+ "shopsy:soft-toys": {
+  "store": "shopsy",
+  "category": "soft-toys",
+  "pagesDone": 10,
+  "items": 253,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:53:23.056Z",
+  "updatedAt": "2026-11-30T09:33:46.379Z"
+ },
+ "snapdeal:women-sandals": {
+  "store": "snapdeal",
+  "category": "women-sandals",
+  "pagesDone": 10,
+  "items": 165,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:21:44.118Z",
+  "updatedAt": "2026-11-30T13:22:55.099Z"
+ },
+ "jiomart:rc-toys": {
+  "store": "jiomart",
+  "category": "rc-toys",
+  "pagesDone": 1,
+  "items": 12,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:24:01.530Z",
+  "updatedAt": "2026-11-30T13:24:10.342Z"
+ },
+ "flipkart:cushion-covers": {
+  "store": "flipkart",
+  "category": "cushion-covers",
+  "pagesDone": 5,
+  "items": 179,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:53:51.930Z",
+  "updatedAt": "2026-11-30T08:54:21.158Z"
+ },
+ "snapdeal:slippers": {
+  "store": "snapdeal",
+  "category": "slippers",
+  "pagesDone": 25,
+  "items": 375,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:53:59.553Z",
+  "updatedAt": "2026-11-30T10:16:45.186Z"
+ },
+ "shopsy:educational-toys": {
+  "store": "shopsy",
+  "category": "educational-toys",
+  "pagesDone": 10,
+  "items": 262,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:54:03.953Z",
+  "updatedAt": "2026-11-30T09:34:33.276Z"
+ },
+ "flipkart:bedsheets": {
+  "store": "flipkart",
+  "category": "bedsheets",
+  "pagesDone": 5,
+  "items": 136,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:54:21.163Z",
+  "updatedAt": "2026-11-30T08:54:51.257Z"
+ },
+ "jiomart:puzzles-games": {
+  "store": "jiomart",
+  "category": "puzzles-games",
+  "pagesDone": 5,
+  "items": 58,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:54:20.697Z",
+  "updatedAt": "2026-11-30T08:54:58.638Z"
+ },
+ "snapdeal:kids-shoes": {
+  "store": "snapdeal",
+  "category": "kids-shoes",
+  "pagesDone": 25,
+  "items": 380,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:54:25.968Z",
+  "updatedAt": "2026-11-30T10:18:49.356Z"
+ },
+ "shopsy:rc-toys": {
+  "store": "shopsy",
+  "category": "rc-toys",
+  "pagesDone": 4,
+  "items": 111,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:20:55.871Z",
+  "updatedAt": "2026-11-30T13:21:26.346Z"
+ },
+ "flipkart:decor-lights": {
+  "store": "flipkart",
+  "category": "decor-lights",
+  "pagesDone": 5,
+  "items": 173,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:54:51.262Z",
+  "updatedAt": "2026-11-30T08:55:22.427Z"
+ },
+ "snapdeal:men-watches": {
+  "store": "snapdeal",
+  "category": "men-watches",
+  "pagesDone": 25,
+  "items": 391,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:54:57.602Z",
+  "updatedAt": "2026-11-30T10:20:54.391Z"
+ },
+ "jiomart:wall-decor": {
+  "store": "jiomart",
+  "category": "wall-decor",
+  "pagesDone": 5,
+  "items": 60,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:54:58.643Z",
+  "updatedAt": "2026-11-30T08:55:36.288Z"
+ },
+ "shopsy:puzzles-games": {
+  "store": "shopsy",
+  "category": "puzzles-games",
+  "pagesDone": 9,
+  "items": 203,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:55:16.580Z",
+  "updatedAt": "2026-11-30T09:35:41.933Z"
+ },
+ "flipkart:men-sneakers": {
+  "store": "flipkart",
+  "category": "men-sneakers",
+  "pagesDone": 5,
+  "items": 139,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:55:22.435Z",
+  "updatedAt": "2026-11-30T08:55:51.352Z"
+ },
+ "snapdeal:women-watches": {
+  "store": "snapdeal",
+  "category": "women-watches",
+  "pagesDone": 6,
+  "items": 96,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:22:55.107Z",
+  "updatedAt": "2026-11-30T13:23:36.152Z"
+ },
+ "jiomart:artificial-plants": {
+  "store": "jiomart",
+  "category": "artificial-plants",
+  "pagesDone": 5,
+  "items": 59,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:55:36.298Z",
+  "updatedAt": "2026-11-30T08:56:10.186Z"
+ },
+ "flipkart:women-sandals": {
+  "store": "flipkart",
+  "category": "women-sandals",
+  "pagesDone": 5,
+  "items": 138,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:55:51.357Z",
+  "updatedAt": "2026-11-30T08:56:29.301Z"
+ },
+ "snapdeal:kids-watches": {
+  "store": "snapdeal",
+  "category": "kids-watches",
+  "pagesDone": 21,
+  "items": 319,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:55:54.107Z",
+  "updatedAt": "2026-11-30T10:24:32.599Z"
+ },
+ "shopsy:wall-decor": {
+  "store": "shopsy",
+  "category": "wall-decor",
+  "pagesDone": 10,
+  "items": 256,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:55:58.282Z",
+  "updatedAt": "2026-11-30T09:36:20.094Z"
+ },
+ "jiomart:cushion-covers": {
+  "store": "jiomart",
+  "category": "cushion-covers",
+  "pagesDone": 5,
+  "items": 60,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:56:10.192Z",
+  "updatedAt": "2026-11-30T08:56:44.831Z"
+ },
+ "snapdeal:backpacks": {
+  "store": "snapdeal",
+  "category": "backpacks",
+  "pagesDone": 5,
+  "items": 83,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:11:25.868Z",
+  "updatedAt": "2026-11-30T13:11:56.515Z"
+ },
+ "flipkart:slippers": {
+  "store": "flipkart",
+  "category": "slippers",
+  "pagesDone": 5,
+  "items": 184,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:56:29.306Z",
+  "updatedAt": "2026-11-30T08:56:58.765Z"
+ },
+ "shopsy:artificial-plants": {
+  "store": "shopsy",
+  "category": "artificial-plants",
+  "pagesDone": 10,
+  "items": 199,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:56:36.296Z",
+  "updatedAt": "2026-11-30T09:36:54.044Z"
+ },
+ "jiomart:bedsheets": {
+  "store": "jiomart",
+  "category": "bedsheets",
+  "pagesDone": 5,
+  "items": 60,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:56:44.838Z",
+  "updatedAt": "2026-11-30T08:57:20.442Z"
+ },
+ "snapdeal:handbags": {
+  "store": "snapdeal",
+  "category": "handbags",
+  "pagesDone": 5,
+  "items": 81,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:56:56.308Z",
+  "updatedAt": "2026-11-30T08:57:25.914Z"
+ },
+ "flipkart:kids-shoes": {
+  "store": "flipkart",
+  "category": "kids-shoes",
+  "pagesDone": 5,
+  "items": 169,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:56:58.771Z",
+  "updatedAt": "2026-11-30T08:57:32.871Z"
+ },
+ "shopsy:cushion-covers": {
+  "store": "shopsy",
+  "category": "cushion-covers",
+  "pagesDone": 7,
+  "items": 135,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:21:26.351Z",
+  "updatedAt": "2026-11-30T13:22:21.853Z"
+ },
+ "jiomart:decor-lights": {
+  "store": "jiomart",
+  "category": "decor-lights",
+  "pagesDone": 5,
+  "items": 59,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:57:20.448Z",
+  "updatedAt": "2026-11-30T08:57:54.679Z"
+ },
+ "snapdeal:wallets": {
+  "store": "snapdeal",
+  "category": "wallets",
+  "pagesDone": 5,
+  "items": 82,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:57:25.918Z",
+  "updatedAt": "2026-11-30T08:57:53.103Z"
+ },
+ "flipkart:men-watches": {
+  "store": "flipkart",
+  "category": "men-watches",
+  "pagesDone": 5,
+  "items": 140,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:57:32.876Z",
+  "updatedAt": "2026-11-30T08:58:02.952Z"
+ },
+ "shopsy:bedsheets": {
+  "store": "shopsy",
+  "category": "bedsheets",
+  "pagesDone": 10,
+  "items": 252,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:57:51.658Z",
+  "updatedAt": "2026-11-30T09:38:13.857Z"
+ },
+ "jiomart:men-sneakers": {
+  "store": "jiomart",
+  "category": "men-sneakers",
+  "pagesDone": 5,
+  "items": 15,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:57:54.683Z",
+  "updatedAt": "2026-11-30T08:58:28.296Z"
+ },
+ "snapdeal:sling-bags": {
+  "store": "snapdeal",
+  "category": "sling-bags",
+  "pagesDone": 5,
+  "items": 78,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:57:53.108Z",
+  "updatedAt": "2026-11-30T08:58:22.597Z"
+ },
+ "flipkart:women-watches": {
+  "store": "flipkart",
+  "category": "women-watches",
+  "pagesDone": 5,
+  "items": 132,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:58:02.962Z",
+  "updatedAt": "2026-11-30T08:58:40.105Z"
+ },
+ "snapdeal:smart-watches": {
+  "store": "snapdeal",
+  "category": "smart-watches",
+  "pagesDone": 5,
+  "items": 91,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:11:56.521Z",
+  "updatedAt": "2026-11-30T13:12:30.483Z"
+ },
+ "shopsy:decor-lights": {
+  "store": "shopsy",
+  "category": "decor-lights",
+  "pagesDone": 11,
+  "items": 255,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:58:26.747Z",
+  "updatedAt": "2026-11-30T09:38:58.443Z"
+ },
+ "jiomart:women-sandals": {
+  "store": "jiomart",
+  "category": "women-sandals",
+  "pagesDone": 5,
+  "items": 53,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:58:28.302Z",
+  "updatedAt": "2026-11-30T08:59:03.901Z"
+ },
+ "flipkart:kids-watches": {
+  "store": "flipkart",
+  "category": "kids-watches",
+  "pagesDone": 5,
+  "items": 125,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:58:40.119Z",
+  "updatedAt": "2026-11-30T08:59:11.868Z"
+ },
+ "snapdeal:fitness-bands": {
+  "store": "snapdeal",
+  "category": "fitness-bands",
+  "pagesDone": 5,
+  "items": 88,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:58:52.604Z",
+  "updatedAt": "2026-11-30T08:59:24.735Z"
+ },
+ "shopsy:men-sneakers": {
+  "store": "shopsy",
+  "category": "men-sneakers",
+  "pagesDone": 10,
+  "items": 261,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T08:59:00.664Z",
+  "updatedAt": "2026-11-30T09:39:37.783Z"
+ },
+ "jiomart:slippers": {
+  "store": "jiomart",
+  "category": "slippers",
+  "pagesDone": 5,
+  "items": 55,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:59:03.906Z",
+  "updatedAt": "2026-11-30T08:59:37.235Z"
+ },
+ "flipkart:backpacks": {
+  "store": "flipkart",
+  "category": "backpacks",
+  "pagesDone": 5,
+  "items": 121,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:12:09.230Z",
+  "updatedAt": "2026-11-30T13:12:46.685Z"
+ },
+ "shopsy:women-sandals": {
+  "store": "shopsy",
+  "category": "women-sandals",
+  "pagesDone": 8,
+  "items": 144,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:22:21.858Z",
+  "updatedAt": "2026-11-30T13:23:21.936Z"
+ },
+ "jiomart:kids-shoes": {
+  "store": "jiomart",
+  "category": "kids-shoes",
+  "pagesDone": 5,
+  "items": 57,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:59:37.240Z",
+  "updatedAt": "2026-11-30T09:00:17.866Z"
+ },
+ "flipkart:handbags": {
+  "store": "flipkart",
+  "category": "handbags",
+  "pagesDone": 5,
+  "items": 136,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T08:59:45.401Z",
+  "updatedAt": "2026-11-30T09:00:21.965Z"
+ },
+ "jiomart:men-watches": {
+  "store": "jiomart",
+  "category": "men-watches",
+  "pagesDone": 5,
+  "items": 59,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T09:00:17.872Z",
+  "updatedAt": "2026-11-30T09:00:54.779Z"
+ },
+ "shopsy:slippers": {
+  "store": "shopsy",
+  "category": "slippers",
+  "pagesDone": 11,
+  "items": 296,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T09:00:19.538Z",
+  "updatedAt": "2026-11-30T09:41:01.137Z"
+ },
+ "flipkart:wallets": {
+  "store": "flipkart",
+  "category": "wallets",
+  "pagesDone": 5,
+  "items": 134,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T09:00:21.970Z",
+  "updatedAt": "2026-11-30T09:00:53.469Z"
+ },
+ "flipkart:sling-bags": {
+  "store": "flipkart",
+  "category": "sling-bags",
+  "pagesDone": 5,
+  "items": 136,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T09:00:53.488Z",
+  "updatedAt": "2026-11-30T09:01:30.064Z"
+ },
+ "jiomart:women-watches": {
+  "store": "jiomart",
+  "category": "women-watches",
+  "pagesDone": 5,
+  "items": 59,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T09:00:54.783Z",
+  "updatedAt": "2026-11-30T09:01:30.505Z"
+ },
+ "shopsy:kids-shoes": {
+  "store": "shopsy",
+  "category": "kids-shoes",
+  "pagesDone": 14,
+  "items": 308,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T09:01:02.042Z",
+  "updatedAt": "2026-11-30T09:42:10.828Z"
+ },
+ "flipkart:smart-watches": {
+  "store": "flipkart",
+  "category": "smart-watches",
+  "pagesDone": 2,
+  "items": 78,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:12:46.694Z",
+  "updatedAt": "2026-11-30T13:12:59.071Z"
+ },
+ "jiomart:kids-watches": {
+  "store": "jiomart",
+  "category": "kids-watches",
+  "pagesDone": 5,
+  "items": 56,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T09:01:30.514Z",
+  "updatedAt": "2026-11-30T09:02:10.479Z"
+ },
+ "shopsy:men-watches": {
+  "store": "shopsy",
+  "category": "men-watches",
+  "pagesDone": 10,
+  "items": 279,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T09:01:39.046Z",
+  "updatedAt": "2026-11-30T09:42:46.300Z"
+ },
+ "flipkart:fitness-bands": {
+  "store": "flipkart",
+  "category": "fitness-bands",
+  "pagesDone": 5,
+  "items": 116,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T09:02:09.570Z",
+  "updatedAt": "2026-11-30T09:02:38.838Z"
+ },
+ "jiomart:backpacks": {
+  "store": "jiomart",
+  "category": "backpacks",
+  "pagesDone": 5,
+  "items": 43,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:12:08.266Z",
+  "updatedAt": "2026-11-30T13:12:47.136Z"
+ },
+ "shopsy:women-watches": {
+  "store": "shopsy",
+  "category": "women-watches",
+  "pagesDone": 6,
+  "items": 120,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:23:21.944Z",
+  "updatedAt": "2026-11-30T13:24:04.978Z"
+ },
+ "jiomart:handbags": {
+  "store": "jiomart",
+  "category": "handbags",
+  "pagesDone": 5,
+  "items": 40,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T09:02:44.818Z",
+  "updatedAt": "2026-11-30T09:03:26.043Z"
+ },
+ "shopsy:kids-watches": {
+  "store": "shopsy",
+  "category": "kids-watches",
+  "pagesDone": 10,
+  "items": 243,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T09:02:59.639Z",
+  "updatedAt": "2026-11-30T09:44:05.116Z"
+ },
+ "jiomart:wallets": {
+  "store": "jiomart",
+  "category": "wallets",
+  "pagesDone": 5,
+  "items": 54,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T09:03:26.048Z",
+  "updatedAt": "2026-11-30T09:03:58.256Z"
+ },
+ "shopsy:backpacks": {
+  "store": "shopsy",
+  "category": "backpacks",
+  "pagesDone": 4,
+  "items": 130,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:12:27.538Z",
+  "updatedAt": "2026-11-30T13:12:58.718Z"
+ },
+ "jiomart:sling-bags": {
+  "store": "jiomart",
+  "category": "sling-bags",
+  "pagesDone": 5,
+  "items": 51,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T09:03:58.261Z",
+  "updatedAt": "2026-11-30T09:04:34.166Z"
+ },
+ "shopsy:handbags": {
+  "store": "shopsy",
+  "category": "handbags",
+  "pagesDone": 10,
+  "items": 199,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T09:04:12.932Z",
+  "updatedAt": "2026-11-30T09:45:32.385Z"
+ },
+ "jiomart:smart-watches": {
+  "store": "jiomart",
+  "category": "smart-watches",
+  "pagesDone": 2,
+  "items": 17,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:12:47.143Z",
+  "updatedAt": "2026-11-30T13:13:02.182Z"
+ },
+ "shopsy:wallets": {
+  "store": "shopsy",
+  "category": "wallets",
+  "pagesDone": 11,
+  "items": 220,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T09:04:55.287Z",
+  "updatedAt": "2026-11-30T09:46:22.328Z"
+ },
+ "jiomart:fitness-bands": {
+  "store": "jiomart",
+  "category": "fitness-bands",
+  "pagesDone": 5,
+  "items": 48,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T09:05:11.482Z",
+  "updatedAt": "2026-11-30T09:05:46.398Z"
+ },
+ "shopsy:sling-bags": {
+  "store": "shopsy",
+  "category": "sling-bags",
+  "pagesDone": 11,
+  "items": 317,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T09:05:34.537Z",
+  "updatedAt": "2026-11-30T09:47:04.553Z"
+ },
+ "shopsy:smart-watches": {
+  "store": "shopsy",
+  "category": "smart-watches",
+  "pagesDone": 12,
+  "items": 218,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T09:06:06.956Z",
+  "updatedAt": "2026-11-30T09:47:59.886Z"
+ },
+ "shopsy:fitness-bands": {
+  "store": "shopsy",
+  "category": "fitness-bands",
+  "pagesDone": 3,
+  "items": 2,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T09:06:49.215Z",
+  "updatedAt": "2026-11-30T09:07:05.703Z"
+ },
+ "croma:true-wireless-earbuds": {
+  "store": "croma",
+  "category": "true-wireless-earbuds",
+  "pagesDone": 3,
+  "items": 24,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:08:00.444Z",
+  "updatedAt": "2026-11-30T13:08:14.926Z"
+ },
+ "croma:neckband-earphones": {
+  "store": "croma",
+  "category": "neckband-earphones",
+  "pagesDone": 2,
+  "items": 9,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:03:21.715Z",
+  "updatedAt": "2026-11-30T13:03:28.931Z"
+ },
+ "croma:wired-earphones": {
+  "store": "croma",
+  "category": "wired-earphones",
+  "pagesDone": 2,
+  "items": 18,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:09:38.511Z",
+  "updatedAt": "2026-11-30T13:09:46.573Z"
+ },
+ "croma:bluetooth-speakers": {
+  "store": "croma",
+  "category": "bluetooth-speakers",
+  "pagesDone": 2,
+  "items": 11,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T12:52:01.554Z",
+  "updatedAt": "2026-11-30T12:52:12.893Z"
+ },
+ "croma:chargers-cables": {
+  "store": "croma",
+  "category": "chargers-cables",
+  "pagesDone": 5,
+  "items": 77,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T12:52:12.898Z",
+  "updatedAt": "2026-11-30T12:52:46.621Z"
+ },
+ "croma:earrings": {
+  "store": "croma",
+  "category": "earrings",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:08:14.932Z",
+  "updatedAt": "2026-11-30T13:08:24.307Z"
+ },
+ "croma:necklaces": {
+  "store": "croma",
+  "category": "necklaces",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:09:46.579Z",
+  "updatedAt": "2026-11-30T13:09:53.426Z"
+ },
+ "croma:bangles-bracelets": {
+  "store": "croma",
+  "category": "bangles-bracelets",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T12:53:04.917Z",
+  "updatedAt": "2026-11-30T12:53:16.370Z"
+ },
+ "croma:rings": {
+  "store": "croma",
+  "category": "rings",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T12:53:16.381Z",
+  "updatedAt": "2026-11-30T12:53:26.603Z"
+ },
+ "croma:anklets": {
+  "store": "croma",
+  "category": "anklets",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T12:53:26.610Z",
+  "updatedAt": "2026-11-30T12:53:37.307Z"
+ },
+ "croma:jewellery-sets": {
+  "store": "croma",
+  "category": "jewellery-sets",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:09:53.432Z",
+  "updatedAt": "2026-11-30T13:10:01.411Z"
+ },
+ "croma:men-tshirts": {
+  "store": "croma",
+  "category": "men-tshirts",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:08:24.313Z",
+  "updatedAt": "2026-11-30T13:08:32.967Z"
+ },
+ "croma:men-shirts": {
+  "store": "croma",
+  "category": "men-shirts",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T12:53:54.493Z",
+  "updatedAt": "2026-11-30T12:54:03.130Z"
+ },
+ "croma:women-kurtis": {
+  "store": "croma",
+  "category": "women-kurtis",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:08:32.973Z",
+  "updatedAt": "2026-11-30T13:08:39.166Z"
+ },
+ "croma:women-tops": {
+  "store": "croma",
+  "category": "women-tops",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:10:01.416Z",
+  "updatedAt": "2026-11-30T13:10:10.768Z"
+ },
+ "croma:sarees": {
+  "store": "croma",
+  "category": "sarees",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T12:54:20.748Z",
+  "updatedAt": "2026-11-30T12:54:31.619Z"
+ },
+ "croma:leggings": {
+  "store": "croma",
+  "category": "leggings",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T12:54:31.625Z",
+  "updatedAt": "2026-11-30T12:54:40.894Z"
+ },
+ "croma:kids-wear": {
+  "store": "croma",
+  "category": "kids-wear",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T12:54:40.900Z",
+  "updatedAt": "2026-11-30T12:54:50.473Z"
+ },
+ "croma:kitchen-tools": {
+  "store": "croma",
+  "category": "kitchen-tools",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:10:10.774Z",
+  "updatedAt": "2026-11-30T13:10:20.506Z"
+ },
+ "croma:storage-containers": {
+  "store": "croma",
+  "category": "storage-containers",
+  "pagesDone": 2,
+  "items": 1,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T12:54:57.898Z",
+  "updatedAt": "2026-11-30T12:55:07.993Z"
+ },
+ "croma:water-bottles": {
+  "store": "croma",
+  "category": "water-bottles",
+  "pagesDone": 2,
+  "items": 2,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:03:31.586Z",
+  "updatedAt": "2026-11-30T13:03:37.642Z"
+ },
+ "croma:lunch-boxes": {
+  "store": "croma",
+  "category": "lunch-boxes",
+  "pagesDone": 2,
+  "items": 2,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T12:55:18.124Z",
+  "updatedAt": "2026-11-30T12:55:28.871Z"
+ },
+ "croma:cookware": {
+  "store": "croma",
+  "category": "cookware",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:10:20.512Z",
+  "updatedAt": "2026-11-30T13:10:31.224Z"
+ },
+ "croma:back-covers": {
+  "store": "croma",
+  "category": "back-covers",
+  "pagesDone": 5,
+  "items": 99,
+  "exhausted": false,
+  "failed": null,
+  "startedAt": "2026-11-30T13:08:39.173Z",
+  "updatedAt": "2026-11-30T13:09:04.213Z"
+ },
+ "croma:screen-guards": {
+  "store": "croma",
+  "category": "screen-guards",
+  "pagesDone": 3,
+  "items": 22,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T12:57:32.880Z",
+  "updatedAt": "2026-11-30T12:57:51.900Z"
+ },
+ "croma:mobile-holders": {
+  "store": "croma",
+  "category": "mobile-holders",
+  "pagesDone": 2,
+  "items": 3,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T12:57:51.906Z",
+  "updatedAt": "2026-11-30T12:58:03.606Z"
+ },
+ "croma:lipstick": {
+  "store": "croma",
+  "category": "lipstick",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:10:31.229Z",
+  "updatedAt": "2026-11-30T13:10:38.221Z"
+ },
+ "croma:face-wash": {
+  "store": "croma",
+  "category": "face-wash",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T12:58:13.074Z",
+  "updatedAt": "2026-11-30T12:58:23.102Z"
+ },
+ "croma:skincare": {
+  "store": "croma",
+  "category": "skincare",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T12:58:23.108Z",
+  "updatedAt": "2026-11-30T12:58:32.639Z"
+ },
+ "croma:hair-care": {
+  "store": "croma",
+  "category": "hair-care",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T12:58:32.644Z",
+  "updatedAt": "2026-11-30T12:58:38.456Z"
+ },
+ "croma:makeup-kits": {
+  "store": "croma",
+  "category": "makeup-kits",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:10:38.226Z",
+  "updatedAt": "2026-11-30T13:10:44.807Z"
+ },
+ "croma:perfumes": {
+  "store": "croma",
+  "category": "perfumes",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T12:58:49.056Z",
+  "updatedAt": "2026-11-30T12:58:59.119Z"
+ },
+ "croma:soft-toys": {
+  "store": "croma",
+  "category": "soft-toys",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T12:58:59.125Z",
+  "updatedAt": "2026-11-30T12:59:08.491Z"
+ },
+ "croma:educational-toys": {
+  "store": "croma",
+  "category": "educational-toys",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T12:59:08.496Z",
+  "updatedAt": "2026-11-30T12:59:13.927Z"
+ },
+ "croma:rc-toys": {
+  "store": "croma",
+  "category": "rc-toys",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:10:44.813Z",
+  "updatedAt": "2026-11-30T13:10:51.600Z"
+ },
+ "croma:puzzles-games": {
+  "store": "croma",
+  "category": "puzzles-games",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T12:59:22.117Z",
+  "updatedAt": "2026-11-30T12:59:32.560Z"
+ },
+ "croma:wall-decor": {
+  "store": "croma",
+  "category": "wall-decor",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T12:59:32.566Z",
+  "updatedAt": "2026-11-30T12:59:41.495Z"
+ },
+ "croma:artificial-plants": {
+  "store": "croma",
+  "category": "artificial-plants",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T12:59:41.500Z",
+  "updatedAt": "2026-11-30T12:59:47.403Z"
+ },
+ "croma:cushion-covers": {
+  "store": "croma",
+  "category": "cushion-covers",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:10:51.606Z",
+  "updatedAt": "2026-11-30T13:11:00.140Z"
+ },
+ "croma:bedsheets": {
+  "store": "croma",
+  "category": "bedsheets",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T12:59:55.161Z",
+  "updatedAt": "2026-11-30T13:00:02.562Z"
+ },
+ "croma:decor-lights": {
+  "store": "croma",
+  "category": "decor-lights",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:00:02.567Z",
+  "updatedAt": "2026-11-30T13:00:13.206Z"
+ },
+ "croma:men-sneakers": {
+  "store": "croma",
+  "category": "men-sneakers",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:00:13.211Z",
+  "updatedAt": "2026-11-30T13:00:18.795Z"
+ },
+ "croma:women-sandals": {
+  "store": "croma",
+  "category": "women-sandals",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:11:00.146Z",
+  "updatedAt": "2026-11-30T13:11:09.687Z"
+ },
+ "croma:slippers": {
+  "store": "croma",
+  "category": "slippers",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:00:27.567Z",
+  "updatedAt": "2026-11-30T13:00:35.884Z"
+ },
+ "croma:kids-shoes": {
+  "store": "croma",
+  "category": "kids-shoes",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:00:35.889Z",
+  "updatedAt": "2026-11-30T13:00:46.167Z"
+ },
+ "croma:men-watches": {
+  "store": "croma",
+  "category": "men-watches",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:00:46.173Z",
+  "updatedAt": "2026-11-30T13:00:53.849Z"
+ },
+ "croma:women-watches": {
+  "store": "croma",
+  "category": "women-watches",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:11:09.692Z",
+  "updatedAt": "2026-11-30T13:11:18.441Z"
+ },
+ "croma:kids-watches": {
+  "store": "croma",
+  "category": "kids-watches",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:01:00.949Z",
+  "updatedAt": "2026-11-30T13:01:09.616Z"
+ },
+ "croma:backpacks": {
+  "store": "croma",
+  "category": "backpacks",
+  "pagesDone": 2,
+  "items": 14,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:09:14.242Z",
+  "updatedAt": "2026-11-30T13:09:27.681Z"
+ },
+ "croma:handbags": {
+  "store": "croma",
+  "category": "handbags",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:01:23.129Z",
+  "updatedAt": "2026-11-30T13:01:31.851Z"
+ },
+ "croma:wallets": {
+  "store": "croma",
+  "category": "wallets",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:11:18.448Z",
+  "updatedAt": "2026-11-30T13:11:27.267Z"
+ },
+ "croma:sling-bags": {
+  "store": "croma",
+  "category": "sling-bags",
+  "pagesDone": 2,
+  "items": 7,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:01:40.102Z",
+  "updatedAt": "2026-11-30T13:01:54.943Z"
+ },
+ "croma:smart-watches": {
+  "store": "croma",
+  "category": "smart-watches",
+  "pagesDone": 2,
+  "items": 3,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:09:27.688Z",
+  "updatedAt": "2026-11-30T13:09:36.406Z"
+ },
+ "croma:fitness-bands": {
+  "store": "croma",
+  "category": "fitness-bands",
+  "pagesDone": 2,
+  "items": 0,
+  "exhausted": true,
+  "failed": null,
+  "startedAt": "2026-11-30T13:02:04.469Z",
+  "updatedAt": "2026-11-30T13:02:14.772Z"
+ }
+}

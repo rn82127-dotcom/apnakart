@@ -1,28 +1,18 @@
-/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { approveProduct, rejectProduct } from "./actions";
-import { signOut } from "./login/actions";
 import { ClicksChart } from "@/components/admin/ClicksChart";
+import { AdminShell } from "@/components/admin/AdminShell";
+import { RunStatus } from "@/components/admin/RunStatus";
 import { StoreBadge } from "@/components/StoreBadge";
 import {
-  BarsIcon, BellIcon, BoxIcon, CartIcon, CheckIcon, FlameIcon, HomeIcon, LogoutIcon, PulseIcon,
-  SearchIcon, SettingsIcon, ShieldCheckIcon, TagIcon, UsersIcon, XIcon,
+  BarsIcon, BellIcon, BoxIcon, ChevronRightIcon, PulseIcon, SettingsIcon, ShieldCheckIcon, TagIcon, TreeIcon, UploadIcon, XIcon,
 } from "@/components/icons";
-import { getAdmin } from "@/lib/auth";
+import { getOverview, requireAdminPage } from "@/lib/admin";
 import { getAdminDashboard } from "@/lib/data";
-import { inr, timeAgo } from "@/lib/format";
+import { duration, timeAgo } from "@/lib/format";
 import { STORES } from "@/lib/stores";
 import type { StoreSlug } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
-
-const KPI_TILES = [
-  { key: "productsLive", label: "Products live", tile: "ad-t-blue", Icon: BoxIcon },
-  { key: "pending", label: "Pending approval", tile: "ad-t-pu", Icon: ShieldCheckIcon },
-  { key: "activeAlerts", label: "Active alerts", tile: "ad-t-gr", Icon: BellIcon },
-  { key: "clicksToday", label: "Clicks today", tile: "ad-t-or", Icon: UsersIcon },
-] as const;
 
 const BATCH_BARS: Record<number, string> = {
   199: "linear-gradient(90deg,#FF9F2E,#ef4444)",
@@ -31,129 +21,142 @@ const BATCH_BARS: Record<number, string> = {
   999: "linear-gradient(90deg,#8B3DFF,#5B2EE6)",
 };
 
+const SCREENS = [
+  { href: "/admin/approval", label: "Approval Queue", desc: "Review new products", Icon: ShieldCheckIcon, tile: "ad-t-pu" },
+  { href: "/admin/products", label: "Products", desc: "Search, edit, bulk actions", Icon: BoxIcon, tile: "ad-t-blue" },
+  { href: "/admin/import", label: "CSV Import", desc: "Bulk add, update, delete", Icon: UploadIcon, tile: "ad-t-or" },
+  { href: "/admin/categories", label: "Categories", desc: "Roots, leaves, search queries", Icon: TreeIcon, tile: "ad-t-gr" },
+  { href: "/admin/coupons", label: "Coupons & Offers", desc: "Codes and bank offers", Icon: TagIcon, tile: "ad-t-or" },
+  { href: "/admin/analytics", label: "Clicks Analytics", desc: "Clicks by day, product, store", Icon: BarsIcon, tile: "ad-t-pu" },
+  { href: "/admin/runs", label: "Scrape Runs", desc: "Every scraper run and error", Icon: PulseIcon, tile: "ad-t-blue" },
+  { href: "/admin/settings", label: "Settings", desc: "Refresh, auto-approve, caps", Icon: SettingsIcon, tile: "ad-t-gr" },
+];
+
 export default async function AdminPage() {
-  const admin = await getAdmin();
-  if (!admin) redirect("/admin/login");
-  const d = await getAdminDashboard();
-  const lastRun = d.runs.map((r) => r.finishedAt ?? r.startedAt).sort().pop();
+  const admin = await requireAdminPage();
+  const [d, { overview: o, runs, error }] = await Promise.all([getAdminDashboard(), getOverview()]);
   const maxBatch = Math.max(1, ...d.batches.map((b) => b.count));
+  const st = o?.byStatus ?? {};
+  const approved = st.approved ?? d.kpis.productsLive;
+  const pending = st.pending ?? d.kpis.pending;
+  const rejected = st.rejected ?? 0;
+  const lastRun = runs[0] ?? null;
+
+  const stores = Object.values(STORES).map((s) => {
+    const rows = o?.byStore.filter((r) => r.store === s.slug) ?? [];
+    const by = (k: string) => rows.find((r) => r.status === k)?.products ?? 0;
+    return { slug: s.slug, name: s.name, approved: by("approved"), pending: by("pending"), rejected: by("rejected"), offers: o?.offersByStore[s.slug] ?? 0 };
+  });
+  const storeTotal = stores.reduce((a, s) => ({ approved: a.approved + s.approved, pending: a.pending + s.pending, rejected: a.rejected + s.rejected, offers: a.offers + s.offers }), { approved: 0, pending: 0, rejected: 0, offers: 0 });
+
+  const kpis = [
+    { label: "Products live", value: approved, tile: "ad-t-blue", Icon: BoxIcon, href: "/admin/products?status=approved", note: o ? `${o.liveCards.toLocaleString("en-IN")} on site (≤ ₹999, in stock)` : undefined },
+    { label: "Pending approval", value: pending, tile: "ad-t-pu", Icon: ShieldCheckIcon, href: "/admin/approval", note: "Open the queue" },
+    { label: "Rejected", value: rejected, tile: "ad-t-or", Icon: XIcon, href: "/admin/products?status=rejected", note: "Hidden from the site" },
+    { label: "Active price alerts", value: d.kpis.activeAlerts, tile: "ad-t-gr", Icon: BellIcon, href: "/admin/analytics", note: `${d.kpis.clicksToday.toLocaleString("en-IN")} clicks today` },
+  ];
 
   return (
-    <div className="ad-app">
-      <aside className="ad-side">
-        <div className="ad-logo">
-          <div className="ad-sq"><CartIcon size={24} style={{ color: "#fff" }} /></div>
-          <div><b>Apna<i>Kart</i></b><small>Admin Panel</small></div>
-        </div>
-        <nav className="ad-nav">
-          <a className="ad-on" href="#"><HomeIcon size={22} />Dashboard</a>
-          <a href="#queue"><ShieldCheckIcon size={22} />Approval{d.kpis.pending > 0 && <span className="ad-badge">{d.kpis.pending}</span>}</a>
-          {/* TODO: Products, Coupons, Batches, Alerts, Users, Settings screens */}
-          <a href="#"><BoxIcon size={22} />Products</a>
-          <a href="#"><TagIcon size={22} />Coupons &amp; Offers</a>
-          <a href="#batches"><FlameIcon size={22} />Deals &amp; Batches</a>
-          <a href="#"><BellIcon size={22} />Alerts</a>
-          <a href="#health"><PulseIcon size={22} />Scraper Health</a>
-          <a href="#clicks"><BarsIcon size={22} />Analytics</a>
-          <a href="#"><SettingsIcon size={22} />Settings</a>
-        </nav>
-        <div className="ad-prof">
-          <div className="ad-av"><UsersIcon size={22} style={{ color: "#5B2EE6" }} /></div>
-          <div><b>Admin</b><small>{admin.email}</small></div>
-        </div>
-        <form action={signOut}>
-          <button className="ad-out" type="submit" style={{ background: "none", border: 0, cursor: "pointer", font: "inherit" }}><LogoutIcon size={20} />Logout</button>
-        </form>
-      </aside>
-
-      <main className="ad-main">
-        <div className="ad-top">
-          <label className="ad-search"><SearchIcon size={20} /><input placeholder="Search products, brands and more…" aria-label="Search" /></label>
-          <div className="ad-fetch"><span className="ad-gd" /><span className="ad-t">Last fetch: {lastRun ? timeAgo(lastRun) : "never"}</span></div>
-          <div className="ad-me">A</div>
-        </div>
-        {admin.mock && <p className="ad-mockbar">Mock mode: Supabase env is not set, showing sample data. Approve and reject do nothing.</p>}
-
-        <div className="ad-hello">
-          <div>
-            <h1>Hello, Admin</h1>
-            <p>Welcome to the ApnaKart admin panel</p>
-          </div>
-        </div>
-
-        <section className="ad-kpis">
-          {KPI_TILES.map(({ key, label, tile, Icon }) => (
-            <div className="ad-card ad-kpi" key={key}>
-              <div className="ad-row">
-                <div className={`ad-tile ${tile}`}><Icon size={30} style={{ color: "#fff" }} /></div>
-                <div><p className="ad-lb">{label}</p><p className="ad-big">{d.kpis[key].toLocaleString("en-IN")}</p></div>
+    <AdminShell
+      active="dashboard" email={admin.email} pending={pending} mock={admin.mock}
+      title="Hello, Admin"
+      subtitle={<>Welcome to the ApnaKart admin panel · last scrape {lastRun ? timeAgo(lastRun.finishedAt ?? lastRun.startedAt) : "never"}</>}
+      actions={<Link className="ad-fetch" href="/admin/runs"><span className={`ad-gd${o && o.runsFailed7d ? " ad-gd-r" : ""}`} /><span className="ad-t">{o?.runsRunning ? `${o.runsRunning} scrape${o.runsRunning === 1 ? "" : "s"} running` : "Scraper idle"}</span></Link>}
+      flash={{ error: error ? (/timeout/i.test(error) ? "Some dashboard stats timed out while the scraper is busy. Reload in a moment." : `Dashboard stats unavailable: ${error}`) : undefined }}
+    >
+      <section className="ad-kpis">
+        {kpis.map(({ label, value, tile, Icon, href, note }) => (
+          <Link className="ad-card ad-kpi ad-kpi-s ad-kpi-l" key={label} href={href}>
+            <div className="ad-row">
+              <div className={`ad-tile ${tile}`}><Icon size={30} style={{ color: "#fff" }} /></div>
+              <div style={{ minWidth: 0 }}>
+                <p className="ad-lb">{label}</p>
+                <p className="ad-big">{value.toLocaleString("en-IN")}</p>
+                {note && <p className="ad-mut">{note}</p>}
               </div>
             </div>
-          ))}
+          </Link>
+        ))}
+      </section>
+
+      <div className="ad-grid2">
+        <section className="ad-card" id="stores">
+          <div className="ad-ch"><h2>Products by store</h2><div className="ad-r"><Link className="ad-lnk" href="/admin/products">All products →</Link></div></div>
+          <div className="ad-tscroll">
+            <table className="ad-q ad-stt">
+              <thead><tr><th>Store</th><th>Approved</th><th>Pending</th><th>Rejected</th><th>Offers</th></tr></thead>
+              <tbody>
+                {stores.map((s) => (
+                  <tr key={s.slug}>
+                    <td><Link className="ad-sl" href={`/admin/products?store=${s.slug}`}><StoreBadge store={s.slug as StoreSlug} size={28} className="" />{s.name}</Link></td>
+                    <td className="ad-num">{s.approved.toLocaleString("en-IN")}</td>
+                    <td className="ad-num">{s.pending ? <Link href={`/admin/approval?store=${s.slug}`} className="ad-tlink">{s.pending.toLocaleString("en-IN")}</Link> : 0}</td>
+                    <td className="ad-num">{s.rejected.toLocaleString("en-IN")}</td>
+                    <td className="ad-num">{s.offers.toLocaleString("en-IN")}</td>
+                  </tr>
+                ))}
+                <tr className="ad-tot"><td>All stores <small className="ad-mut">(a product can be on several)</small></td><td className="ad-num">{storeTotal.approved.toLocaleString("en-IN")}</td><td className="ad-num">{storeTotal.pending.toLocaleString("en-IN")}</td><td className="ad-num">{storeTotal.rejected.toLocaleString("en-IN")}</td><td className="ad-num">{storeTotal.offers.toLocaleString("en-IN")}</td></tr>
+              </tbody>
+            </table>
+          </div>
+          {o && (o.uncategorised > 0 || o.noOffer > 0) && (
+            <p className="ad-hint">
+              {o.uncategorised > 0 && <><Link className="ad-tlink" href="/admin/products?cat=none">{o.uncategorised.toLocaleString("en-IN")} uncategorised</Link>&nbsp;·&nbsp;</>}
+              {o.noOffer > 0 && <>{o.noOffer.toLocaleString("en-IN")} without any store offer</>}
+            </p>
+          )}
         </section>
 
-        <div className="ad-grid2">
-          <section className="ad-card" id="queue">
-            <div className="ad-ch"><h2>Approval Queue <small>({d.queue.length})</small></h2></div>
-            {d.queue.length ? (
-              <table className="ad-q">
-                <thead><tr><th>Product</th><th>Store</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
-                <tbody>
-                  {d.queue.map((p) => (
-                    <tr key={p.id}>
-                      <td><div className="ad-pr"><img src={p.image} alt="" /><div><b>{p.title}</b><small>{p.note}</small></div></div></td>
-                      <td><StoreBadge store={p.store as StoreSlug} size={34} className="" /><span className="sr-only">{STORES[p.store]?.name}</span></td>
-                      <td className="ad-price">{inr(p.price)}</td>
-                      <td><span className="ad-pill ad-p-a">Pending</span></td>
-                      <td>
-                        <div className="ad-acts">
-                          <form action={approveProduct}><input type="hidden" name="id" value={p.id} /><button className="ad-ib ad-ok" aria-label={`Approve ${p.title}`}><CheckIcon size={18} /></button></form>
-                          <form action={rejectProduct}><input type="hidden" name="id" value={p.id} /><button className="ad-ib ad-no" aria-label={`Reject ${p.title}`}><XIcon size={18} /></button></form>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            ) : (
-              <p className="ad-empty">Nothing waiting for approval.</p>
-            )}
-          </section>
-
-          <section className="ad-card" id="health">
-            <div className="ad-ch"><h2>Scraper Health</h2></div>
-            <ul className="ad-tl">
-              {d.runs.map((r) => (
-                <li key={r.store}>
-                  <span className={`ad-d${r.status === "ok" ? "" : " ad-am"}`} />
-                  <div>
-                    <b>{STORES[r.store as StoreSlug]?.name ?? r.store}</b>
-                    <small>{timeAgo(r.finishedAt ?? r.startedAt)} · Fetched {r.fetched.toLocaleString("en-IN")} · Failed {r.failed} · Duplicates {r.duplicates}</small>
-                    {r.error && <small>{r.error}</small>}
-                  </div>
-                  <span className={`ad-pill ${r.status === "ok" ? "ad-p-g" : r.status === "running" ? "ad-p-b" : "ad-p-a"}`}>{r.status.toUpperCase()}</span>
-                </li>
-              ))}
-              {!d.runs.length && <li><div><b>No runs yet</b><small>The hourly GitHub Action writes to scrape_runs.</small></div></li>}
-            </ul>
-          </section>
-        </div>
-
-        <div className="ad-grid2">
-          <ClicksChart data={d.clicksByDay} />
-          <section className="ad-card" id="batches">
-            <div className="ad-ch"><h2>Price Store Batches</h2><div className="ad-r"><Link className="ad-lnk" href="/under-999">View site →</Link></div></div>
-            {d.batches.map((b) => (
-              <div className="ad-bt" key={b.limit}>
-                <b>₹{b.limit}</b>
-                <div className="ad-trk"><i style={{ width: `${Math.round((b.count / maxBatch) * 100)}%`, background: BATCH_BARS[b.limit] }} /></div>
-                <em>{b.count.toLocaleString("en-IN")}</em>
-              </div>
+        <section className="ad-card" id="health">
+          <div className="ad-ch">
+            <h2>Scraper Health</h2>
+            <div className="ad-r">
+              {o && o.runsFailed7d > 0 && <Link href="/admin/runs?status=failed" className="ad-pill ad-p-r">{o.runsFailed7d} failed (7d)</Link>}
+              {o && o.runsPartial7d > 0 && <Link href="/admin/runs?status=partial" className="ad-pill ad-p-a">{o.runsPartial7d} partial (7d)</Link>}
+              <Link className="ad-lnk" href="/admin/runs">All runs →</Link>
+            </div>
+          </div>
+          <ul className="ad-tl">
+            {runs.slice(0, 6).map((r) => (
+              <li key={r.id}>
+                <span className={`ad-d${r.status === "ok" ? "" : r.status === "failed" ? " ad-rd" : " ad-am"}`} />
+                <div style={{ minWidth: 0 }}>
+                  <b>{STORES[r.store as StoreSlug]?.name ?? r.store} <span className="ad-mut">#{r.id}</span></b>
+                  <small>{timeAgo(r.startedAt)} · {duration(r.startedAt, r.finishedAt)} · fetched {r.fetched.toLocaleString("en-IN")} · failed {r.failed} · dupes {r.duplicates}</small>
+                  {r.error && <small className="ad-errtxt ad-ell">{r.error}</small>}
+                </div>
+                <RunStatus status={r.status} />
+              </li>
             ))}
-            <p className="ad-hint">Batch limits live in the settings table (key: batch_limits).</p>
-          </section>
-        </div>
-      </main>
-    </div>
+            {!runs.length && <li><div><b>No runs yet</b><small>The scraper writes to scrape_runs on each run.</small></div></li>}
+          </ul>
+        </section>
+      </div>
+
+      <div className="ad-grid2">
+        <ClicksChart data={d.clicksByDay} />
+        <section className="ad-card" id="batches">
+          <div className="ad-ch"><h2>Price Store Batches</h2><div className="ad-r"><Link className="ad-lnk" href="/under-999" target="_blank">View site →</Link></div></div>
+          {d.batches.map((b) => (
+            <div className="ad-bt" key={b.limit}>
+              <b>₹{b.limit}</b>
+              <div className="ad-trk"><i style={{ width: `${Math.round((b.count / maxBatch) * 100)}%`, background: BATCH_BARS[b.limit] }} /></div>
+              <em>{b.count.toLocaleString("en-IN")}</em>
+            </div>
+          ))}
+          <p className="ad-hint">Live products in each Price Store (best in-stock price).</p>
+        </section>
+      </div>
+
+      <section className="ad-screens" aria-label="Admin screens">
+        {SCREENS.map(({ href, label, desc, Icon, tile }) => (
+          <Link key={href} href={href} className="ad-card ad-screen">
+            <div className={`ad-tile ad-tile-sm ${tile}`}><Icon size={22} style={{ color: "#fff" }} /></div>
+            <div style={{ minWidth: 0 }}><b>{label}</b><small>{desc}</small></div>
+            <ChevronRightIcon size={18} />
+          </Link>
+        ))}
+      </section>
+    </AdminShell>
   );
 }

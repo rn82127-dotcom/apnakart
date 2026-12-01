@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { HeaderSearch } from "./HeaderSearch";
-import { HeartIcon, TagIcon, TicketIcon, TrendIcon } from "./icons";
+import { TagIcon, TicketIcon, TrendIcon } from "./icons";
+import { WishlistLink } from "./WishlistLink";
 
 export function Header() {
   return (
@@ -11,9 +12,9 @@ export function Header() {
         <HeaderSearch />
         <nav className="menu" aria-label="Main">
           <Link href="/#store"><TagIcon /><span>Price Store</span></Link>
-          <Link href="/#drops"><TrendIcon /><span>Price Drops</span></Link>
-          <Link href="/#coupons"><TicketIcon /><span>Coupons</span></Link>
-          <Link href="/#listing"><HeartIcon /><span>Wishlist</span></Link>
+          <Link href="/price-drops"><TrendIcon /><span>Price Drops</span></Link>
+          <Link href="/coupons"><TicketIcon /><span>Coupons</span></Link>
+          <WishlistLink />
         </nav>
         <Link className="bell" href="/#alert" aria-label="3 notifications">
           {/* eslint-disable-next-line @next/next/no-img-element */}

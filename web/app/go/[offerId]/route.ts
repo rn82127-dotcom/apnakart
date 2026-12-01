@@ -5,11 +5,12 @@ import { getOfferTarget, logClick } from "@/lib/data";
 export const dynamic = "force-dynamic";
 
 /** Affiliate redirect: logs a click to Supabase `clicks`, then 302s to the affiliate URL. */
-export async function GET(req: NextRequest, { params }: { params: { offerId: string } }) {
+export async function GET(req: NextRequest, props: { params: Promise<{ offerId: string }> }) {
+  const params = await props.params;
   const target = await getOfferTarget(params.offerId);
   if (!target) return NextResponse.redirect(new URL("/", req.url), 302);
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.ip || "";
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "";
   const ipHash = ip ? createHash("sha256").update(ip + (process.env.SUPABASE_SERVICE_ROLE_KEY ?? "salt")).digest("hex").slice(0, 32) : null;
 
   // Don't let logging failures block the shopper.
@@ -22,8 +23,20 @@ export async function GET(req: NextRequest, { params }: { params: { offerId: str
     ipHash,
   }).catch((e) => console.error("[go] click log failed", e));
 
-  const res = NextResponse.redirect(target.url, 302);
+  const res = NextResponse.redirect(withAffiliate(target.url), 302);
   res.headers.set("X-Robots-Tag", "noindex, nofollow");
   res.headers.set("Cache-Control", "no-store");
   return res;
+}
+
+/** Cuelinks channel (apanakart.vercel.app). Override with CUELINKS_CID. Amazon is excluded (needs its own Associates tag). */
+const CUELINKS_CID = process.env.CUELINKS_CID || "339420";
+function withAffiliate(url: string): string {
+  try {
+    const host = new URL(url).hostname;
+    if (/(^|\.)(linksredirect\.com|clnk\.in)$/.test(host) || /amazon\./.test(host)) return url;
+    return `https://linksredirect.com/?cid=${CUELINKS_CID}&source=linkkit&url=${encodeURIComponent(url)}`;
+  } catch {
+    return url;
+  }
 }

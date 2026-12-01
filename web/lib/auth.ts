@@ -1,5 +1,6 @@
 import { isSupabaseConfigured } from "./supabase";
 import { getAuthClient } from "./supabase-server";
+import { devAdminBypass } from "./dev-bypass";
 
 export function adminEmails(): string[] {
   return (process.env.ADMIN_EMAILS || "")
@@ -15,7 +16,8 @@ export const mockAdminAllowed = !isSupabaseConfigured && process.env.NODE_ENV !=
 
 export async function getAdmin(): Promise<{ email: string; mock: boolean } | null> {
   if (mockAdminAllowed) return { email: "admin@localhost", mock: true };
-  const sb = getAuthClient();
+  if (devAdminBypass()) return { email: "dev-bypass@localhost", mock: false };
+  const sb = await getAuthClient();
   if (!sb) return null;
   const { data } = await sb.auth.getUser();
   const email = data.user?.email ?? null;

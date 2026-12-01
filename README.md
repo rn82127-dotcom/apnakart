@@ -43,6 +43,9 @@ With no Supabase env the site renders from `web/lib/mock.ts`, and `/admin` opens
 | `SUPABASE_URL` | scraper | Same as the public URL |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | scraper | Failure alerts |
 | `OPENAI_API_KEY` | scraper | Optional, for the AI parse fallback (not wired yet) |
+| `SCRAPE_SECRET` | web, scraper | Shared secret for the `/api/scrape/*` proxy routes (header `x-scrape-secret`). Unset = routes disabled |
+| `SNAPDEAL_PROXY_URL`, `SHOPSY_PROXY_URL`, `JIOMART_PROXY_URL` | scraper | `https://<domain>/api/scrape/<store>`; fetch these stores from Vercel bom1 (India) |
+| `AUTO_APPROVE` | scraper | `1` = publish new products immediately instead of the admin queue |
 
 ## Deploy to Vercel
 
@@ -56,10 +59,20 @@ With no Supabase env the site renders from `web/lib/mock.ts`, and `/admin` opens
 ```bash
 cd scraper
 cp .env.example .env && npm install
-DRY_RUN=1 npx tsx src/index.ts --store flipkart   # parse only
-npx tsx src/index.ts                             # all stores, writes to Supabase
+DRY_RUN=1 npx tsx src/index.ts --store flipkart --category earrings   # parse only
+npx tsx src/index.ts --store snapdeal --category jewellery             # root slug = all its leaves
+npm run crawl                                    # all stores × all leaves, resumes from crawl-progress.json
 ```
 
-GitHub Actions runs it hourly (`.github/workflows/scrape.yml`). Add repo secrets: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (and optionally `OPENAI_API_KEY`).
+Category-driven: the scraper loads every leaf category (`parent_id` not null) and its `search_query` from Supabase
+(fallback: the copy in `src/lib/categories.ts`) and assigns products to the leaf. Per store × leaf it crawls page after
+page until a page has 0 new items ≤ ₹999, the store returns nothing, 2 pages fail in a row, or `SCRAPE_MAX_PAGES` (25).
+2.5–6 s random delay between requests; 403/429/529 → back off, then skip the store if it persists.
+Progress (store, category, pages, items) is kept in `scraper/crawl-progress.json`; `--resume` continues from it.
 
-Adapters are stubs: real selectors and JSON paths are marked `TODO` in `scraper/src/adapters/*`.
+GitHub Actions (`.github/workflows/scrape.yml`) runs hourly: hour H crawls slice `H % 6` of the leaves on every store
+(each store × category refreshes about every 6 h), plus a 5-page refresh of popular leaves every other hour. Repo secrets:
+`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SCRAPE_SECRET`, `SNAPDEAL_PROXY_URL`, `SHOPSY_PROXY_URL`, `JIOMART_PROXY_URL`,
+`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `AUTO_APPROVE`.
+
+Adapters: Flipkart parses `window.__INITIAL_STATE__` (shared with Shopsy in `src/lib/flipkartState.ts`); JioMart reads Fynd catalog JSON; Snapdeal parses `product-tuple-listing` tiles. Shopsy, Snapdeal and JioMart search block non-Indian IPs, so they go through the web app's `/api/scrape/<store>` routes (Vercel `bom1`) when the `*_PROXY_URL` vars are set.

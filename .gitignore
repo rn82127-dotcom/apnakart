@@ -12,3 +12,7 @@ next-env.d.ts
 npm-debug.log*
 playwright-report/
 test-results/
+
+# scraper crawl state (local resume file)
+scraper/crawl-progress.json.lock
+scraper/crawl-progress.json.*.tmp

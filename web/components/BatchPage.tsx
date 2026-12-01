@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { SiteShell } from "./SiteShell";
 import { Listing } from "./Listing";
 import { RecentlyViewed } from "./RecentlyViewed";
-import { getCategories, getProducts } from "@/lib/data";
+import { getCategories, queryProducts } from "@/lib/data";
 import { BATCHES, SITE_NAME } from "@/lib/site";
 
 export function batchMetadata(limit: number): Metadata {
@@ -18,7 +18,7 @@ export function batchMetadata(limit: number): Metadata {
 }
 
 export async function BatchPage({ limit }: { limit: number }) {
-  const [products, categories] = await Promise.all([getProducts({ maxPrice: limit, limit: 400 }), getCategories()]);
+  const [feed, categories] = await Promise.all([queryProducts({ max: limit }), getCategories()]);
   return (
     <SiteShell>
       <div className="wrap">
@@ -28,7 +28,7 @@ export async function BatchPage({ limit }: { limit: number }) {
         <div className="page-head">
           <h1>Products under ₹{limit}</h1>
           <p>
-            {products.length.toLocaleString("en-IN")} deals under ₹{limit}, compared across Flipkart, Shopsy, JioMart and Snapdeal.
+            {feed.total.toLocaleString("en-IN")} deals under ₹{limit}, compared across Flipkart, Shopsy, JioMart and Snapdeal.
             Prices refresh every hour.
           </p>
           <div className="batch-links">
@@ -37,7 +37,7 @@ export async function BatchPage({ limit }: { limit: number }) {
             ))}
           </div>
         </div>
-        <Listing products={products} categories={categories} batch={limit} title={`₹${limit} Store`} />
+        <Listing initial={feed} categories={categories} batch={limit} base={{ max: limit }} title={`₹${limit} Store`} />
         <RecentlyViewed />
       </div>
     </SiteShell>

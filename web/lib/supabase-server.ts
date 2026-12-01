@@ -5,9 +5,9 @@ type CookieList = { name: string; value: string; options: CookieOptions }[];
 import { isSupabaseConfigured } from "./supabase";
 
 /** Cookie-aware Supabase client for Auth in server components and server actions. */
-export function getAuthClient() {
+export async function getAuthClient() {
   if (!isSupabaseConfigured) return null;
-  const store = cookies();
+  const store = await cookies();
   return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     cookies: {
       getAll: () => store.getAll(),
@@ -15,7 +15,7 @@ export function getAuthClient() {
         try {
           list.forEach(({ name, value, options }) => store.set(name, value, options));
         } catch {
-          // Called from a server component: cookies are read-only there. Middleware refreshes the session.
+          // Called from a server component: cookies are read-only there. proxy.ts refreshes the session.
         }
       },
     },

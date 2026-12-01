@@ -1,17 +1,26 @@
 import { ProductCard } from "./ProductCard";
-import { TrendIcon } from "./icons";
+import { PercentIcon, TrendIcon } from "./icons";
 import { SectionHead } from "./SectionHead";
+import { Carousel } from "./Carousel";
 import type { ProductCard as P } from "@/lib/types";
 
-export function PriceDrops({ items }: { items: P[] }) {
+/** Real price drops between scrapes; until there are any, an honestly labelled "Biggest discounts today". */
+export function PriceDrops({ items, mode }: { items: P[]; mode: "drops" | "discounts" }) {
+  if (!items.length) return null;
+  const drops = mode === "drops";
   return (
     <section className="sec" id="drops">
-      <SectionHead icon={<TrendIcon />} bg="linear-gradient(135deg,#14a44d,#3ccf7a)" title="Today's Price Drops" more={{ href: "/under-999?sort=drop#listing", label: "Grab the deal" }} />
-      <div className="hrow">
+      <SectionHead
+        icon={drops ? <TrendIcon /> : <PercentIcon />}
+        bg="linear-gradient(135deg,#14a44d,#3ccf7a)"
+        title={drops ? "Today's Price Drops" : "Biggest discounts today"}
+        more={{ href: "/price-drops", label: "View all" }}
+      />
+      <Carousel trackClass="hrow" label={drops ? "Today's price drops" : "Biggest discounts today"}>
         {items.map((p) => (
-          <ProductCard key={p.id} p={p} variant="drop" />
+          <ProductCard key={p.id} p={p} variant={drops ? "drop" : "listing"} />
         ))}
-      </div>
+      </Carousel>
     </section>
   );
 }

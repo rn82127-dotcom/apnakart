@@ -35,14 +35,23 @@ export function extractAssignedJson(html: string, varName: string): unknown | nu
     if (ch === '"') inStr = true;
     else if (ch === "{") depth++;
     else if (ch === "}" && --depth === 0) {
-      try {
-        return JSON.parse(html.slice(start, k + 1));
-      } catch {
-        return null;
-      }
+      return parseLooseJson(html.slice(start, k + 1));
     }
   }
   return null;
+}
+
+/** JSON.parse that also accepts serialize-javascript output with bare `undefined` values. */
+export function parseLooseJson(text: string): unknown | null {
+  try {
+    return JSON.parse(text);
+  } catch {
+    try {
+      return JSON.parse(text.replace(/([:\[,])undefined(?=[,}\]])/g, "$1null"));
+    } catch {
+      return null;
+    }
+  }
 }
 
 /** `<script id="__NEXT_DATA__" type="application/json">…</script>` */

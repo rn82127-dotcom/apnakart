@@ -2,24 +2,14 @@
 import { useEffect, useState } from "react";
 import { HeartIcon } from "./icons";
 import { toast } from "./Toast";
+import { onWishlistChange, readWishlist, writeWishlist } from "@/lib/wishlist";
 
-const KEY = "ak_wishlist";
-const read = (): string[] => {
-  try {
-    return JSON.parse(localStorage.getItem(KEY) || "[]");
-  } catch {
-    return [];
-  }
-};
-
-/** Wishlist is local-only for now. TODO: sync to a `wishlists` table once user accounts exist. */
 export function WishlistHeart({ id, className = "heart" }: { id: string; className?: string }) {
   const [on, setOn] = useState(false);
   useEffect(() => {
-    setOn(read().includes(id));
-    const sync = () => setOn(read().includes(id));
-    window.addEventListener("ak-wishlist", sync);
-    return () => window.removeEventListener("ak-wishlist", sync);
+    const sync = () => setOn(readWishlist().includes(id));
+    sync();
+    return onWishlistChange(sync);
   }, [id]);
   return (
     <button
@@ -30,10 +20,8 @@ export function WishlistHeart({ id, className = "heart" }: { id: string; classNa
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        const list = read();
-        const next = on ? list.filter((x) => x !== id) : [...list, id];
-        localStorage.setItem(KEY, JSON.stringify(next));
-        window.dispatchEvent(new Event("ak-wishlist"));
+        const list = readWishlist();
+        writeWishlist(on ? list.filter((x) => x !== id) : [...list, id]);
         toast(on ? "Removed from wishlist" : "Added to wishlist");
       }}
     >

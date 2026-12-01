@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { BellIcon, ChatIcon, MailIcon } from "./icons";
 import { toast } from "./Toast";
+import { openAssistant } from "./Assistant";
 
 const CHANNELS = [
   { key: "push", label: "Notification", Icon: BellIcon },
@@ -13,20 +14,21 @@ const CHANNELS = [
 export function PromoCards() {
   const [on, setOn] = useState<string[]>(["push"]);
   const [target, setTarget] = useState(249);
+  const [ask, setAsk] = useState("");
   return (
     <section className="sec row promo" id="alert">
       <div className="pb ai">
-        <span className="soon">Coming soon</span>
+        <span className="soon">New</span>
         <h3>AI Shopping Assistant</h3>
         <p>Ask in your own words, get the best products</p>
         <form
           className="ask"
           onSubmit={(e) => {
             e.preventDefault();
-            toast("AI assistant is coming soon");
+            openAssistant(ask.trim() || undefined);
           }}
         >
-          <input placeholder="e.g. best earbuds under ₹500 with long battery" aria-label="Ask the AI assistant" />
+          <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="e.g. best earbuds under ₹500 with long battery" aria-label="Ask the AI assistant" />
           <button>Ask Now →</button>
         </form>
         <img className="art" src="/img/robot3d.png" alt="" />

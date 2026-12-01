@@ -7,31 +7,34 @@ import { Coupons } from "@/components/Coupons";
 import { PromoCards } from "@/components/PromoCards";
 import { Listing } from "@/components/Listing";
 import { RecentlyViewed } from "@/components/RecentlyViewed";
-import { getBatchCounts, getCategories, getCoupons, getPriceDrops, getProducts } from "@/lib/data";
+import { getAllOffers, getBatchCounts, getCategories, getDropsFeed, mixByStore, queryProducts } from "@/lib/data";
+import { MAX_PRICE } from "@/lib/site";
 
 export const revalidate = 3600;
 
+const HOME_PAGE_SIZE = 32;
+
 export default async function HomePage() {
-  const [counts, categories, drops, coupons, products] = await Promise.all([
+  const [counts, categories, drops, coupons, feed] = await Promise.all([
     getBatchCounts(),
     getCategories(),
-    getPriceDrops(10),
-    getCoupons(4),
-    getProducts({ maxPrice: 999, limit: 400 }),
+    getDropsFeed(24),
+    getAllOffers(24),
+    queryProducts({ max: MAX_PRICE, pageSize: HOME_PAGE_SIZE }),
   ]);
-  const total = counts.find((c) => c.limit === 999)?.count ?? products.length;
-  const featured = [...products].sort((a, b) => b.drop - a.drop).slice(0, 2);
+  const total = counts.find((c) => c.limit === MAX_PRICE)?.count ?? feed.total;
+  const featured = drops.items.slice(0, 2);
 
   return (
     <SiteShell>
-      <Hero productCount={total} dropsToday={drops.length} featured={featured} />
+      <Hero productCount={total} dropsToday={drops.dropCount} featured={featured} />
       <div className="wrap">
         <PriceStore counts={counts} />
         <Categories categories={categories} />
-        <PriceDrops items={drops} />
-        <Coupons coupons={coupons} />
+        <PriceDrops items={drops.items} mode={drops.mode} />
+        <Coupons coupons={mixByStore(coupons)} />
         <PromoCards />
-        <Listing products={products} categories={categories} batch={499} tabs />
+        <Listing initial={feed} categories={categories} batch={MAX_PRICE} tabs pageSize={HOME_PAGE_SIZE} />
         <RecentlyViewed />
       </div>
     </SiteShell>

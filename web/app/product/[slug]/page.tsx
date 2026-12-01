@@ -12,8 +12,11 @@ import { AlertCard } from "@/components/product/AlertCard";
 import { ShareButtons } from "@/components/product/ShareButtons";
 import { SimilarProducts } from "@/components/product/SimilarProducts";
 import { RecentlyViewed, TrackView } from "@/components/RecentlyViewed";
-import { getAllProductSlugs, getProductDetail, getSimilar } from "@/lib/data";
-import { compact, inr, pctOff, timeAgo } from "@/lib/format";
+import { TimeAgo } from "@/components/TimeAgo";
+import { getAllProductSlugs, getProductDetail, getSimilar, similarCeiling } from "@/lib/data";
+import { buildKeySpecs } from "@/lib/specs";
+import { getStandingOffers, STORE_HOME } from "@/lib/standing-offers";
+import { compact, inr, pctOff } from "@/lib/format";
 import { effectivePrice } from "@/lib/pricing";
 import { SITE_URL } from "@/lib/site";
 import { STORES } from "@/lib/stores";
@@ -22,10 +25,11 @@ export const revalidate = 3600;
 
 export async function generateStaticParams() {
   // Pre-render the top products; the rest render on first request (ISR).
-  return (await getAllProductSlugs()).slice(0, 200).map(({ slug }) => ({ slug }));
+  return (await getAllProductSlugs(60)).map(({ slug }) => ({ slug }));
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const d = await getProductDetail(params.slug);
   if (!d) return { title: "Product not found" };
   const { card } = d;
@@ -39,11 +43,13 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   };
 }
 
-export default async function ProductPage({ params }: { params: { slug: string } }) {
+export default async function ProductPage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const d = await getProductDetail(params.slug);
   if (!d) notFound();
   const { card, offers } = d;
-  const similar = await getSimilar(card);
+  const under = similarCeiling(card.price);
+  const similar = await getSimilar(card, 24, under);
 
   const best = offers.find((o) => o.inStock) ?? offers[0];
   const bestPrice = best?.price ?? card.price;
@@ -52,7 +58,8 @@ export default async function ProductPage({ params }: { params: { slug: string }
   const highest = offers.reduce((m, o) => (o.inStock && o.price > m.price ? o : m), best ?? offers[0]);
   const off = pctOff(bestPrice, card.mrp);
   const url = `${SITE_URL}/product/${card.slug}`;
-  const specs = Object.entries(d.specs).slice(0, 6);
+  const specs = buildKeySpecs(card, d.specs, offers, d.history).slice(0, 12);
+  const storeOffers = [...d.coupons.filter((c) => c.store === bestStore), ...getStandingOffers(bestStore)];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -79,6 +86,9 @@ export default async function ProductPage({ params }: { params: { slug: string }
           <nav className="pd-crumb" aria-label="Breadcrumb">
             <HomeIcon size={14} style={{ color: "#5B2EE6" }} />
             <Link href="/">Home</Link><span>›</span>
+            {card.rootCategorySlug && card.rootCategorySlug !== card.categorySlug && (
+              <><Link href={`/category/${card.rootCategorySlug}`}>{card.rootCategoryName}</Link><span>›</span></>
+            )}
             <Link href={`/category/${card.categorySlug}`}>{card.categoryName}</Link><span>›</span>
             <span>{card.brand ?? card.title.slice(0, 30)}</span>
           </nav>
@@ -128,21 +138,44 @@ export default async function ProductPage({ params }: { params: { slug: string }
               </div>
 
               <div className="pd-card" id="compare">
-                <div className="pd-ch"><h2>Compare Prices</h2><small>{offers.length} stores · sorted by price</small></div>
-                {offers.map((o) => (
-                  <div key={o.id} className={`pd-st${o.id === best?.id ? " pd-best" : ""}`}>
-                    <StoreBadge store={o.store} className="pd-badge" size={40} />
-                    <div>
-                      <h3>{STORES[o.store].name}{o.id === best?.id && <span className="pd-tag">BEST PRICE</span>}</h3>
-                      <p>{o.inStock ? "In stock" : <span className="pd-out">Out of stock</span>}</p>
+                <div className="pd-ch"><h2>Compare Prices</h2><small>{offers.length} {offers.length === 1 ? "store" : "stores"} · sorted by price</small></div>
+                {offers.map((o) => {
+                  const oOff = pctOff(o.price, o.mrp);
+                  return (
+                    <div key={o.id} className={`pd-st${o.id === best?.id ? " pd-best" : ""}`}>
+                      <StoreBadge store={o.store} className="pd-badge" size={40} />
+                      <div>
+                        <h3>{STORES[o.store]?.name ?? o.store}{o.id === best?.id && <span className="pd-tag">BEST PRICE</span>}</h3>
+                        <p>{o.inStock ? "In stock" : <span className="pd-out">Out of stock</span>}</p>
+                      </div>
+                      <div className="pd-sp">
+                        <b>{inr(o.price)}</b>
+                        {o.mrp > o.price && <small className="pd-mrp"><s>{inr(o.mrp)}</s> · {oOff}% off</small>}
+                        <small>updated <TimeAgo iso={o.lastCheckedAt} /></small>
+                      </div>
+                      <a className="pd-go" href={`/go/${o.id}`} rel="nofollow sponsored noopener" target="_blank">Buy →</a>
                     </div>
-                    <div className="pd-sp"><b>{inr(o.price)}</b><small>updated {timeAgo(o.lastCheckedAt)}</small></div>
-                    <a className="pd-go" href={`/go/${o.id}`} rel="nofollow sponsored noopener" target="_blank">Go to store →</a>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               <AlertCard productId={card.id} price={bestPrice} effective={eff.price} />
+
+              {storeOffers.length > 0 && (
+                <div className="pd-card" id="offers">
+                  <div className="pd-ch"><h2>Coupons &amp; Bank Offers on {STORES[bestStore].name}</h2><Link className="pd-lnk" href="/coupons">All offers →</Link></div>
+                  {storeOffers.slice(0, 6).map((c) => (
+                    <div className="pd-offer" key={c.id}>
+                      <i><TagIcon size={16} /></i>
+                      <div>
+                        <b>{c.title}</b>
+                        <small>{[c.code ? `Code ${c.code}` : "No code needed", c.minOrder > 0 ? `min order ${inr(c.minOrder)}` : null, c.bank].filter(Boolean).join(" · ")}</small>
+                      </div>
+                      <a href={c.termsUrl ?? STORE_HOME[c.store]} target="_blank" rel="nofollow noopener">Details</a>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {specs.length > 0 && (
                 <div className="pd-card">
@@ -159,7 +192,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
             </div>
           </div>
 
-          <SimilarProducts items={similar} under={Math.max(199, Math.ceil(bestPrice * 1.6 / 100) * 100 - 1)} />
+          <SimilarProducts items={similar} under={under} slug={card.slug} />
           <RecentlyViewed exclude={card.slug} variant="pdp" />
         </div>
       </div>

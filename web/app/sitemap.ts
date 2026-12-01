@@ -10,7 +10,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: `${SITE_URL}/`, lastModified: now, changeFrequency: "hourly", priority: 1 },
     ...BATCHES.map((b) => ({ url: `${SITE_URL}/under-${b}`, lastModified: now, changeFrequency: "hourly" as const, priority: 0.9 })),
-    ...categories.map((c) => ({ url: `${SITE_URL}/category/${c.slug}`, lastModified: now, changeFrequency: "daily" as const, priority: 0.8 })),
-    ...products.map((p) => ({ url: `${SITE_URL}/product/${p.slug}`, lastModified: p.updatedAt ? new Date(p.updatedAt) : now, changeFrequency: "daily" as const, priority: 0.6 })),
+    { url: `${SITE_URL}/price-drops`, lastModified: now, changeFrequency: "hourly", priority: 0.8 },
+    { url: `${SITE_URL}/coupons`, lastModified: now, changeFrequency: "daily", priority: 0.7 },
+    // Root and sub-category pages.
+    ...categories.map((c) => ({ url: `${SITE_URL}/category/${c.slug}`, lastModified: now, changeFrequency: "daily" as const, priority: c.parentId == null ? 0.8 : 0.7 })),
+    ...products.slice(0, 49_000).map((p) => ({ url: `${SITE_URL}/product/${p.slug}`, lastModified: p.updatedAt ? new Date(p.updatedAt) : now, changeFrequency: "daily" as const, priority: 0.6 })),
   ];
 }

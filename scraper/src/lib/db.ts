@@ -67,9 +67,16 @@ export async function upsertItems(items: ScrapedItem[], ids: Awaited<ReturnType<
   if (error) throw error;
   const productByStoreId = new Map((existing ?? []).map((o) => [o.store_product_id as string, o.product_id as string]));
 
-  // New products → pending.
-  // TODO: cross-store matching: look up match_group_id by normalised title + brand + variant_key before creating a new product.
-  const fresh = items.filter((i) => !productByStoreId.has(i.storeProductId));
+  // New products → pending (or approved when AUTO_APPROVE=1). Cross-store matching runs after the offers are saved
+  // (matchProducts below): it needs each product's store and price.
+  const slugSeen = new Set<string>();
+  const fresh = items.filter((i) => {
+    if (productByStoreId.has(i.storeProductId)) return false;
+    const slug = slugify(i.title, `${i.store}${i.storeProductId}`);
+    if (slugSeen.has(slug)) return false; // Postgres rejects ON CONFLICT hitting the same row twice in one statement
+    slugSeen.add(slug);
+    return true;
+  });
   if (fresh.length) {
     const rows = fresh.map((i) => ({
       slug: slugify(i.title, `${i.store}${i.storeProductId}`),
@@ -82,15 +89,36 @@ export async function upsertItems(items: ScrapedItem[], ids: Awaited<ReturnType<
       variant_key: i.variantKey ?? null,
       rating: i.rating ?? null,
       rating_count: i.ratingCount ?? 0,
-      status: "pending",
+      status: config.autoApprove ? "approved" : "pending",
     }));
-    const { data: created, error: e2 } = await db().from("products").upsert(rows, { onConflict: "slug" }).select("id, slug");
+    // ignoreDuplicates: never overwrite an existing product (e.g. reset an approved one back to pending).
+    const { error: e2 } = await db().from("products").upsert(rows, { onConflict: "slug", ignoreDuplicates: true });
     if (e2) throw e2;
+    const { data: created, error: e4 } = await db().from("products").select("id, slug").in("slug", rows.map((r) => r.slug));
+    if (e4) throw e4;
     const bySlug = new Map((created ?? []).map((p) => [p.slug as string, p.id as string]));
     fresh.forEach((i, k) => {
       const id = bySlug.get(rows[k].slug);
       if (id) productByStoreId.set(i.storeProductId, id);
     });
+  }
+
+  // Backfill Key Specs on products saved before the scraper read them (only where specs are still thin).
+  const rich = items.filter((i) => !fresh.includes(i) && productByStoreId.has(i.storeProductId) && Object.keys(i.specs ?? {}).length > 1);
+  if (rich.length) {
+    const pids = [...new Set(rich.map((i) => productByStoreId.get(i.storeProductId)!))];
+    const { data: cur, error: e5 } = await db().from("products").select("id, specs").in("id", pids);
+    if (e5) console.warn("[db] specs read", e5.message);
+    const thin = new Set((cur ?? []).filter((p) => Object.keys((p.specs as object) ?? {}).length <= 1).map((p) => p.id as string));
+    const updates = rich.filter((i) => thin.has(productByStoreId.get(i.storeProductId)!)).slice(0, 60);
+    await Promise.all(
+      updates.map(async (i) => {
+        const id = productByStoreId.get(i.storeProductId)!;
+        const prev = (cur ?? []).find((p) => p.id === id)?.specs ?? {};
+        const { error: e6 } = await db().from("products").update({ specs: { ...(prev as object), ...i.specs } }).eq("id", id);
+        if (e6) console.warn("[db] specs update", e6.message);
+      }),
+    );
   }
 
   const now = new Date().toISOString();
@@ -109,5 +137,31 @@ export async function upsertItems(items: ScrapedItem[], ids: Awaited<ReturnType<
     }));
   const { error: e3 } = await db().from("offers").upsert(offers, { onConflict: "store_id,store_product_id" });
   if (e3) throw e3;
-  return { inserted: fresh.length, updated: offers.length - fresh.length };
+
+  // Cross-store matching for the products created in this batch (migration 0006, public.match_products).
+  const freshIds = fresh.map((i) => productByStoreId.get(i.storeProductId)).filter((x): x is string => !!x);
+  const grouped = await matchProducts(freshIds);
+  return { inserted: fresh.length, updated: offers.length - fresh.length, grouped };
+}
+
+let matchUnavailable = false;
+/**
+ * Groups the given products with the same item at other stores (sets products.match_group_id). Never throws:
+ * a failed match only means the product shows its own store until the next backfill (`npx tsx src/match.ts`).
+ */
+export async function matchProducts(ids: string[]): Promise<number> {
+  if (!ids.length || config.dryRun || matchUnavailable) return 0;
+  let grouped = 0;
+  for (let i = 0; i < ids.length; i += 50) {
+    const { data, error } = await db().rpc("match_products", { p_ids: ids.slice(i, i + 50) });
+    if (error) {
+      if (/match_products|does not exist|schema cache/i.test(error.message)) {
+        matchUnavailable = true;
+        console.warn("[db] match_products missing: apply supabase/migrations/0006_match_groups.sql");
+      } else console.warn("[db] match_products", error.message);
+      return grouped;
+    }
+    grouped += Number(data ?? 0);
+  }
+  return grouped;
 }

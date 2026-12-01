@@ -1,4 +1,4 @@
-export type StoreSlug = "flipkart" | "shopsy" | "jiomart" | "snapdeal";
+export type StoreSlug = "flipkart" | "shopsy" | "jiomart" | "snapdeal" | "myntra" | "croma";
 
 export interface Store {
   id: number;
@@ -14,6 +14,8 @@ export interface Category {
   slug: string;
   name: string;
   image: string;
+  /** null for root categories. */
+  parentId: number | null;
 }
 
 /** Flattened product used by cards and listings (best in-stock offer). */
@@ -25,6 +27,11 @@ export interface ProductCard {
   image: string;
   categorySlug: string;
   categoryName: string;
+  /** Top-level category (equals categorySlug when the product sits on a root). */
+  rootCategorySlug: string;
+  rootCategoryName: string;
+  /** Number of stores with an in-stock offer ≤ ₹999. */
+  storeCount: number;
   price: number;
   mrp: number;
   store: StoreSlug;
@@ -36,6 +43,8 @@ export interface ProductCard {
   hasCoupon: boolean;
   popularity: number;
   createdAt: string;
+  /** Cross-store match group (migration 0006); null when the listing is not matched. */
+  matchGroupId?: string | null;
 }
 
 export interface Offer {
@@ -65,6 +74,10 @@ export interface Coupon {
   minOrder: number;
   maxDiscount: number | null;
   verified: boolean;
+  bank?: string | null;
+  validUntil?: string | null;
+  /** Page with the offer's full terms (standing bank offers). */
+  termsUrl?: string;
 }
 
 export interface ProductDetail {

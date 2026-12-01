@@ -35,7 +35,7 @@ export function Hero({ productCount, dropsToday, featured }: { productCount: num
         {b && (
           <Link href={`/product/${b.slug}`} className="glass float f2">
             <img src={b.image} alt={b.title} />
-            <div><b>{inr(b.drop)} cheaper</b><small>{b.title.slice(0, 28)}</small></div>
+            <div><b>{b.drop > 0 ? `${inr(b.drop)} cheaper` : `${inr(b.price)} · ${pctOff(b.price, b.mrp)}% off`}</b><small>{b.title.slice(0, 28)}</small></div>
           </Link>
         )}
       </section>

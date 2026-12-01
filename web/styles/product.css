@@ -20,3 +20,4 @@
 .pd-tag{margin-left:6px}
 .pd-st .pd-out{color:var(--red);font-weight:600}
 .pd-body .pd-cmp{display:inline-flex}
+.pd-sp small{display:block}.pd-sp .pd-mrp s{color:var(--mut)}

@@ -9,15 +9,16 @@ export function Footer() {
       <div className="wrap">
         <div className="fg">
           <div>
-            <Logo />
+            <Logo variant="footer" />
             <p className="tag">Shop smart. Save more.</p>
           </div>
           <div>
             <h5>Shop</h5>
             <ul>
               <li><Link href="/#store">Price Store</Link></li>
-              <li><Link href="/#drops">Price Drops</Link></li>
-              <li><Link href="/#coupons">Coupons</Link></li>
+              <li><Link href="/price-drops">Price Drops</Link></li>
+              <li><Link href="/coupons">Coupons</Link></li>
+              <li><Link href="/wishlist">Wishlist</Link></li>
               <li><Link href="/#categories">Categories</Link></li>
             </ul>
           </div>

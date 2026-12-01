@@ -33,7 +33,7 @@ export const MOCK_CATEGORIES: Category[] = [
   ["watches", "Watches"],
   ["bags", "Bags"],
   ["smartwatches", "Smartwatches"],
-].map(([slug, name], i) => ({ id: i + 1, slug, name, image: `/img/cat-${slug}.jpg` }));
+].map(([slug, name], i) => ({ id: i + 1, slug, name, image: `/img/cat-${slug}.jpg`, parentId: null }));
 
 interface Seed {
   slug: string;
@@ -95,6 +95,9 @@ function seedToCard(s: Seed, i: number): ProductCard {
     image: `/img/${s.img}`,
     categorySlug: c.slug,
     categoryName: c.name,
+    rootCategorySlug: c.slug,
+    rootCategoryName: c.name,
+    storeCount: new Set(s.offers.map(([st]) => st)).size,
     price,
     mrp: s.mrp,
     store,

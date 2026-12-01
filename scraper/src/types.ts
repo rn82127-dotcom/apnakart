@@ -1,4 +1,4 @@
-export type StoreSlug = "flipkart" | "shopsy" | "jiomart" | "snapdeal";
+export type StoreSlug = "flipkart" | "shopsy" | "jiomart" | "snapdeal" | "myntra" | "croma";
 
 /** One product as seen on a store listing/product page, normalised. */
 export interface ScrapedItem {
@@ -28,10 +28,10 @@ export interface ScrapeStats {
 
 export interface Adapter {
   store: StoreSlug;
-  /** Category/listing pages to crawl this run. */
-  listingUrls(categorySlug?: string): string[];
-  /** Fetch + parse one listing page. Returns normalised items (unfiltered). */
-  scrapeListing(url: string): Promise<ScrapedItem[]>;
+  /** The store's search URL for a query/page (≤ ₹999 price filter in the URL where the store supports it). */
+  searchUrl(query: string, page: number): string;
+  /** Fetch + parse one search-result page. Returns normalised items (unfiltered, no categorySlug). */
+  fetchPage(query: string, page: number): Promise<ScrapedItem[]>;
   /** Optional cleanup (e.g. close Playwright browser). */
   close?(): Promise<void>;
 }

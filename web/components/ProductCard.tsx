@@ -18,14 +18,21 @@ export function ProductCard({ p, variant = "listing" }: { p: P; variant?: "listi
         ) : null}
         <WishlistHeart id={p.id} />
         <StoreBadge store={p.store} />
+        {p.storeCount > 1 && <span className="stc">{p.storeCount} stores</span>}
         <Link href={`/product/${p.slug}`} aria-label={p.title}>
           <img src={p.image} alt={p.title} loading="lazy" />
         </Link>
       </div>
       <h4><Link href={`/product/${p.slug}`}>{p.title}</Link></h4>
       <div className="rate">
-        <StarIcon />
-        <b style={{ color: "var(--ink)" }}>{p.rating.toFixed(1)}</b> ({compact(p.ratingCount)})
+        {p.ratingCount > 0 ? (
+          <>
+            <StarIcon />
+            <b style={{ color: "var(--ink)" }}>{p.rating.toFixed(1)}</b> ({compact(p.ratingCount)})
+          </>
+        ) : (
+          <span>New listing</span>
+        )}
       </div>
       <div className="price">
         <b>{inr(p.price)}</b>
@@ -33,7 +40,7 @@ export function ProductCard({ p, variant = "listing" }: { p: P; variant?: "listi
         {off > 0 && <span className="off">{off}% off</span>}
       </div>
       <div className="cmp">
-        <Link href={`/product/${p.slug}#compare`} className="cmp-link"><CompareIcon />Compare prices</Link>
+        <Link href={`/product/${p.slug}#compare`} className="cmp-link"><CompareIcon />{p.storeCount > 1 ? `Compare ${p.storeCount} prices` : "Compare prices"}</Link>
       </div>
     </article>
   );

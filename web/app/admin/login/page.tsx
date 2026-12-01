@@ -1,17 +1,16 @@
 import { signIn } from "./actions";
-import { CartIcon } from "@/components/icons";
 import { isSupabaseConfigured } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminLogin({ searchParams }: { searchParams: { error?: string } }) {
+export default async function AdminLogin(props: { searchParams: Promise<{ error?: string }> }) {
+  const searchParams = await props.searchParams;
   return (
     <div className="ad-login">
       <form action={signIn} className="ad-card ad-login-card">
-        <div className="ad-logo" style={{ color: "var(--navy)" }}>
-          <div className="ad-sq"><CartIcon size={24} style={{ color: "#fff" }} /></div>
-          <div><b>Apna<i>Kart</i></b><small style={{ color: "var(--mut)" }}>Admin Panel</small></div>
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="ad-login-logo" src="/img/logo-full.webp" alt="ApnaKart: Shop Smart, Save More" width={440} height={220} />
+        <p className="ad-login-sub">Admin Panel</p>
         <h1>Sign in</h1>
         {!isSupabaseConfigured && <p className="ad-err">Supabase is not configured. Set the env vars to enable admin sign-in.</p>}
         {searchParams.error && <p className="ad-err">{searchParams.error}</p>}

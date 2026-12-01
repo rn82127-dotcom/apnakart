@@ -1,0 +1,93 @@
+# ApnaKart — Handoff / Continue-from-here prompt
+
+Paste this whole file into a new AI session (with the ApnaKart.zip) to continue the work.
+
+## Project
+BuyHatke-style price comparison + deals site. Only products up to ₹999. No Meesho. Revenue from affiliate links (Cuelinks for Flipkart/Shopsy/Myntra/Snapdeal; Amazon Associates tag). MVP stores: Flipkart, JioMart, Shopsy, Snapdeal. All site and admin text in English. Design is approved and frozen (previews in out/design-previews): navy/indigo, saffron accent, purple gradient, BLUE filter sidebar, Poppins + Inter, custom SVG icons, real product photos, 3D bell. Ask the owner before each big step.
+
+## Live infrastructure
+- Site: https://apanakart.vercel.app (Vercel project "apnakart", Hobby plan, functions in bom1/Mumbai). Hobby is not for commercial use: move to Pro (~$20/mo) or another host before launch.
+- Supabase project "apnakart", ref tvhjiyysjjetksmicope, region ap-south-1 (Mumbai), free plan. URL https://tvhjiyysjjetksmicope.supabase.co. Keys: Supabase dashboard → Project Settings → API Keys → Legacy API keys (anon, service_role).
+- Vercel env vars set: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, ADMIN_EMAILS=sanjeeb005@gmail.com, NEXT_PUBLIC_SITE_URL, SCRAPE_SECRET.
+- Admin login (/admin/login) = Supabase email + password. Create the user in Supabase → Authentication → Add user (sanjeeb005@gmail.com, auto-confirm).
+- Migrations applied: 0001_init.sql, 0002_subcategories.sql (12 root + 54 sub-categories with search_query), 0003_product_cards_fast.sql (product_cards_mv materialized view, refreshed every 15 min by pg_cron; call refresh_product_cards() after big changes).
+
+## Local setup
+- web/.env.local: NEXT_PUBLIC_SITE_URL=http://localhost:3000, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, ADMIN_EMAILS. Then `cd web && npm install && npm run dev`. If pages show no products, stop dev, delete web/.next, restart.
+- scraper/.env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SCRAPE_SECRET (same as Vercel), SNAPDEAL_PROXY_URL / SHOPSY_PROXY_URL / JIOMART_PROXY_URL = https://apanakart.vercel.app/api/scrape/{snapdeal|shopsy|jiomart}, optional AUTO_APPROVE=1, SCRAPE_MAX_PAGES, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
+- Run scraper: `cd scraper && npm install && npx tsx src/index.ts --store flipkart --category earrings` (DRY_RUN=1 DEBUG=1 to test).
+
+## How each store is scraped
+- Flipkart: direct fetch (any server). Data in window.__INITIAL_STATE__ → productInfo.value; pricing.prices[] FSP = MRP, SPECIAL_PRICE = price. URL filter price ≤ 999.
+- Shopsy: plain fetch only works from India → Vercel bom1 route /api/scrape/shopsy. Data in __NEXT_DATA__ (same productInfo shape). Parser scraper/src/lib/flipkartState.ts.
+- Snapdeal: Indian IP only → /api/scrape/snapdeal (HTML or ?format=json); page 2+ uses /acors/json/product/get/search/... endpoint.
+- JioMart: Fynd storefront; /api/scrape/jiomart calls the Fynd catalog API with the page's public app credentials and header x-location-detail (pincode, JIOMART_PINCODE default 400020).
+- All /api/scrape/* routes need header x-scrape-secret = SCRAPE_SECRET.
+- Amazon: no scraping (Associates terms) — use Telegram deals or the official API later. Myntra: later.
+
+## Done (30 Nov 2026)
+1. Supabase project + migrations.
+2. Vercel deploy (bom1) + env.
+4. Real scrapers for all 4 stores; bulk crawl of all 54 sub-categories (see scraper/crawl-progress.json for progress).
+- Website features: mixed feed across categories (daily-seeded interleave), ₹0–999 price filter, category tree with sub-categories, server-side filters + "Load more" pagination (/api/products), product page price comparison across stores + price history + "updated X min ago", /price-drops (fallback "Biggest discounts today"), /coupons + /admin/coupons CRUD, wishlist (localStorage) + /wishlist.
+
+- Design audit of all pages (mobile overflow, footer, cards "New listing"), new brand logo (header, footer, favicon, admin, login), grids 16 per load.
+- Admin screens (migration 0004_admin_stats.sql): dashboard, products editor + bulk actions, approval queue, CSV import (template) + CSV delete, category mapping, settings, clicks analytics, scrape runs, coupons. AI assistant = "Coming soon". Dev-only ADMIN_DEV_BYPASS=1 works only under next dev.
+
+## Update 30 Nov 2026 (v2)
+- Left/right arrow carousels (components/Carousel.tsx) on Categories, Today's Price Drops, Coupons & Bank Offers, Similar Products.
+- Similar products: up to 24, same sub-category then root, under similarCeiling(price) (max ₹999). "View all" opens /similar/[slug] (full listing with filters + Load more).
+- Coupons & Bank Offers: DB coupons + standing bank-card offers (lib/standing-offers.ts, sources listed in the file; re-check every few months). Fixed the coupons query (valid_until timestamp now quoted in the PostgREST or-filter). Product page shows offers for the best store.
+- Key Specs: lib/specs.ts builds rows from saved specs + title (material, pack, colour, size, Bluetooth, ideal for) + live offers. Scraper now saves Flipkart keySpecs/subtitle and JioMart attributes, and backfills thin specs on existing products during crawls.
+- Grids: 32 products per page / Load more (lib/listing.ts PAGE_SIZE, home HOME_PAGE_SIZE).
+- New /categories page (all roots + sub-categories).
+
+## Live status 30 Nov 2026 (done by Hark with owner's Supabase + Vercel tokens)
+- Deployed to production via Vercel API (project region set to bom1; deployment regions ["bom1"]). Domain now https://apanakart.vercel.app; NEXT_PUBLIC_SITE_URL and Supabase auth site_url/redirects updated.
+- Migration 0005_myntra_croma.sql applied.
+- Croma: ~485 products ≤ ₹999 live (back covers, cables/chargers, earphones, speakers, backpacks, sling bags, screen guards, holders, smartwatches, lunch boxes). Croma's search is fuzzy, so croma.ts only runs categories in its RELEVANT map and requires the title to match.
+- Myntra: tested from Vercel bom1 -> still the "Site Maintenance" block page (Myntra blocks cloud/datacenter IPs, even in India). Needs a residential Indian proxy or an affiliate product feed.
+- Meesho: experimental /api/scrape/meesho (bom1) -> Akamai "Access Denied". Not usable without a residential proxy; Meesho has no affiliate commission anyway.
+
+## Myntra + Croma (added 30 Nov 2026)
+- Croma: scraper/src/adapters/croma.ts uses api.croma.com search (price-asc), works from any IP, no proxy. Tested live: earbuds/chargers return items ≤ ₹999 with key specs. Run `npx tsx src/index.ts --store croma`.
+- Meesho: not added (Akamai 'Access Denied' to automated requests; owner's original rule was no Meesho).
+
+### Myntra (untested from India)
+- Migration 0005_myntra_croma.sql adds stores 5 (Myntra) and 6 (Croma). Scraper adapter scraper/src/adapters/myntra.ts parses window.__myx.searchData (or gateway JSON via ?format=json).
+- Myntra blocks non-Indian IPs: set MYNTRA_PROXY_URL=https://apanakart.vercel.app/api/scrape/myntra (scraper .env + GitHub secret).
+- First test: `DRY_RUN=1 DEBUG=1 npx tsx src/index.ts --store myntra --category earrings`.
+- Amazon: no scraping. Needs Amazon Associates + Creators API (10 qualifying sales in 30 days).
+
+## Remaining (in order)
+- Bulk crawl: check scraper/crawl-progress.json; resume with `npm run crawl` in scraper/.
+- Scraper should read SCRAPE_MAX_PAGES / auto_approve / refresh intervals from the settings table (admin Settings screen) instead of env.
+3. GitHub: push this code to github.com/sanjeeb777/apnakart (main), add .github/workflows/scrape.yml (hourly, rotating categories), Actions secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SCRAPE_SECRET, SNAPDEAL_PROXY_URL, SHOPSY_PROXY_URL, JIOMART_PROXY_URL, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, AUTO_APPROVE. (Blocked: the owner's GitHub is linked to another Hark account.)
+5. Duplicate detection + smart matching of the same product across stores (keep variants like 64GB vs 128GB and colours separate), price verification, failed products list.
+6. Cuelinks deep links for affiliate URLs + affiliate link checker; coupon feed (coupons table is empty, add via admin for now).
+7. Price alerts: email + web push (WhatsApp later). Back-in-stock alerts.
+9. Telegram channel auto-post deals.
+10. AI assistant is live (/api/assistant, components/Assistant.tsx). Works without a key; add AI_API_KEY (+ AI_BASE_URL, AI_MODEL) in Vercel for AI-written replies.
+- Known gaps: ratings are null on Flipkart search pages; popularity = 0 for all products; new products currently auto-approved (AUTO_APPROVE=1) — switch off once the approval queue is used.
+- Pending: domain + trademark check.
+
+## Update 30 Nov 2026 (evening)
+- Affiliate: every Buy click goes /go/[offerId] -> https://linksredirect.com/?cid=290681&source=linkkit&url=<store url> (Cuelinks channel 290681; override with env CUELINKS_CID). Amazon excluded. Test on 30 Nov: Cuelinks redirected all 5 stores to the plain store URL (no affiliate params), so check channel + campaign approval in the Cuelinks dashboard.
+- Price refresh: scraper/refresh.sh (popular leaves + rotating slice k/4, all stores except myntra/meesho). Run by a Hark scheduled task at 00:30/06:30/12:30/18:30 IST. scraper/.env needs AUTO_APPROVE=1 and SNAPDEAL/SHOPSY/JIOMART_PROXY_URL=https://apanakart.vercel.app/api/scrape/<store>.
+- Croma products (485) were pending; approved. Price drops come from product_cards_mv (pg_cron refresh every 15 min).
+- Amazon: no Associates account; Keepa API is paid (Starter EUR 49/month), owner declined. No scraping.
+
+## 30 Nov 2026: affiliate networks
+- Cuelinks: new channel 339420 for apanakart.vercel.app (Website/Blog); verification meta tag in web/app/layout.tsx (metadata.other). Flipkart/Shopsy/Snapdeal/JioMart/Croma campaigns are PAUSED by advertiser on Cuelinks, so no commission there right now. Channel 339420 verified 30 Nov 2026; /go default cid now 339420.
+- INRDeals publisher account (sanjeeb005) created, Under review. Plan: route Flipkart/Snapdeal/Croma/JioMart via INRDeals once approved.
+- Admitad publisher sign-up in progress for Shopsy.
+
+## Cross-store matching (added 30 Nov 2026, LIVE)
+- Migration `supabase/migrations/0006_match_groups.sql` (applied to live 30 Nov 2026). Each store listing stays its own product; listings that are the same item at DIFFERENT stores share `products.match_group_id`.
+- All logic is in SQL (single source of truth, tested in PGlite): `match_features(title, brand)` (brand key, title head/whole title normalised, model tokens, size signature = pack count / GB / ml / g / mAh / W / cm / "without X", colours, gender) stored in side table `product_match` (trigger on insert or title/brand/category change); `match_score()` (pg_trgm similarity + variant/colour/gender/price-ratio ≤ 2.5 rules); `match_product(id)` assigns groups (same root category + brand + size block only, never two listings of one store, skips ambiguous titles that have a near-identical twin at the same store).
+- Cards: `product_cards` / `product_cards_mv` now give one card per group (`is_primary`) with the group's lowest price, `store_count`, `store_slugs`, `group_size`, `match_group_id`. Web listings filter `is_primary` automatically (detected at runtime); product page loads offers of every approved product in the group (Compare Prices, lowest highlighted).
+- Admin → Products: "Group of N · Unlink" (`match_unlink`: removes the product and sets `products.match_locked` so it is never regrouped) and "Matching off · Allow matching" (`match_unlock`).
+- Scraper: `upsertItems` calls `match_products(newIds)` after saving offers (non-fatal if it fails).
+- Backfill / full rebuild: `cd scraper && npx tsx src/match.ts` (add `--reset` to clear automatic groups first, `--root earbuds` for one root). Via SQL editor instead: `select match_refresh_features(15000);` until 0, then `select match_backfill_batch(null, 20000);` repeating with the returned last_id until processed = 0, then `select refresh_product_cards();`. After changing match_features(): `truncate product_match;` and re-run.
+- Tests: `cd scraper && npm test` (PGlite + pg_trgm; 12 tests incl. boAt Airdopes 141 match, 64GB vs 128GB, pack of 2 vs 1, colours, designs).
+- Live result 30 Nov: 199 groups / 403 products, 0 same-store violations. Deliberately precision-first (manual review of a 60-group sample on a copy of live data: ~85–90% clearly correct; misses are favoured over wrong merges). Known weak spots: lipstick shades missing from one title, generic one-line titles. Use Unlink for bad groups.

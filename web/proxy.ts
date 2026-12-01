@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { devAdminBypass } from "@/lib/dev-bypass";
 
 type CookieList = { name: string; value: string; options: CookieOptions }[];
 
@@ -7,9 +8,12 @@ type CookieList = { name: string; value: string; options: CookieOptions }[];
  * Guards /admin: refreshes the Supabase session cookie and checks the user's email against ADMIN_EMAILS.
  * Mock mode (no Supabase env): /admin is open in `next dev` only; in production it redirects to /admin/login.
  */
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   if (pathname.startsWith("/admin/login")) return NextResponse.next();
+  // Local screenshots only: ADMIN_DEV_BYPASS=1 opens /admin in `next dev`. NODE_ENV is inlined at build time,
+  // so in a production build this branch is dead code; VERCEL_ENV guards preview/production deploys too.
+  if (devAdminBypass()) return NextResponse.next();
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

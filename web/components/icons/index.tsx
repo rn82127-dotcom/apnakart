@@ -1,4 +1,4 @@
-import type { SVGProps } from "react";
+import type { SVGProps, JSX } from "react";
 
 /**
  * Custom inline SVG icons (stroke based, 24x24 grid).
@@ -75,3 +75,50 @@ export const StarIcon = ({ size = 13, className }: IconProps) => (
     <path fill="#ffb21a" d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" />
   </svg>
 );
+export const UploadIcon = make(
+  "UploadIcon",
+  <>
+    <path d="M12 15V4" />
+    <path d="m7.5 8.5 4.5-4.5 4.5 4.5" />
+    <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+  </>
+);
+export const TreeIcon = make(
+  "TreeIcon",
+  <>
+    <rect x="3" y="3" width="7" height="5" rx="1.5" />
+    <rect x="14" y="10" width="7" height="5" rx="1.5" />
+    <rect x="14" y="17" width="7" height="4" rx="1.5" />
+    <path d="M6.5 8v11.5H14M6.5 12.5H14" />
+  </>
+);
+export const EditIcon = make(
+  "EditIcon",
+  <>
+    <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z" />
+    <path d="m13.5 6.5 4 4" />
+  </>
+);
+export const TrashIcon = make(
+  "TrashIcon",
+  <>
+    <path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13" />
+    <path d="M10 11v5M14 11v5" />
+  </>
+);
+export const DownloadIcon = make(
+  "DownloadIcon",
+  <>
+    <path d="M12 4v11" />
+    <path d="m7.5 10.5 4.5 4.5 4.5-4.5" />
+    <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+  </>
+);
+export const MenuIcon = make(
+  "MenuIcon",
+  <>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </>
+);
+export const ChevronLeftIcon = make("ChevronLeftIcon", <path d="M15 5l-7 7 7 7" />);
+export const SendIcon = make("SendIcon", <path d="M4 12 20 4l-6 16-3-7z" />);
