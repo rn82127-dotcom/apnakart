@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { adminClient, getSettings } from "@/lib/admin";
+import { adminClient, getRefData, getSettings } from "@/lib/admin";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const back = (flash: Record<string, string>) => redirect(`/admin/settings?${new URLSearchParams(flash)}`);
@@ -13,14 +13,18 @@ export async function saveSettings(fd: FormData) {
   const popular = Number(str(fd, "popular_minutes"));
   const othersHours = Number(str(fd, "others_hours"));
   const maxPages = Number(str(fd, "per_run_max_pages"));
-  const minRatingRaw = str(fd, "min_rating");
-  const minRating = minRatingRaw === "" ? null : Number(minRatingRaw);
   const popularCats = fd.getAll("popular_categories").map(String).filter((s) => /^[a-z0-9-]+$/.test(s));
 
   if (!Number.isInteger(popular) || popular < 15 || popular > 720) back({ error: "Popular categories: refresh every 15–720 minutes." });
   if (!Number.isFinite(othersHours) || othersHours < 1 || othersHours > 48) back({ error: "Other categories: refresh every 1–48 hours (6–12 recommended)." });
   if (!Number.isInteger(maxPages) || maxPages < 1 || maxPages > 200) back({ error: "Scrape page cap must be 1–200 pages per run." });
-  if (minRating != null && (!Number.isFinite(minRating) || minRating < 0 || minRating > 5)) back({ error: "Minimum rating must be between 0 and 5." });
+
+  const staleHours = Number(str(fd, "stale_hours"));
+  const dropWindow = Number(str(fd, "drop_window_hours"));
+  const dropMinPct = Number(str(fd, "drop_min_pct"));
+  if (!Number.isInteger(staleHours) || staleHours < 12 || staleHours > 336) back({ error: "Hide stale prices after 12–336 hours." });
+  if (!Number.isInteger(dropWindow) || dropWindow < 6 || dropWindow > 336) back({ error: "Price drop window must be 6–336 hours." });
+  if (!Number.isFinite(dropMinPct) || dropMinPct < 0 || dropMinPct > 90) back({ error: "Minimum drop must be 0–90%." });
 
   const current = await getSettings();
   const storeLimits: Record<string, number> = {};
@@ -35,11 +39,37 @@ export async function saveSettings(fd: FormData) {
   const rows = [
     { key: "refresh_interval_minutes", value: { popular, others: Math.round(othersHours * 60) }, updated_at: now },
     { key: "popular_categories", value: popularCats, updated_at: now },
-    { key: "auto_approve", value: { enabled: fd.get("auto_approve") === "on", min_rating: minRating }, updated_at: now },
+    {
+      key: "auto_approve",
+      value: { enabled: fd.get("auto_approve") === "on", rule: "basic", max_price: 999, min_title_length: 16, require_image: true, require_category: true },
+      updated_at: now,
+    },
     { key: "scrape_limits", value: { ...storeLimits, per_run_max_pages: maxPages }, updated_at: now },
+    {
+      key: "freshness",
+      value: { stale_hours: staleHours, verify_after_hours: Math.min(current.freshness.verifyAfterHours, staleHours), verify_batch: current.freshness.verifyBatch },
+      updated_at: now,
+    },
+    { key: "price_drops", value: { window_hours: dropWindow, min_pct: dropMinPct }, updated_at: now },
   ];
   const { error } = await sb!.from("settings").upsert(rows, { onConflict: "key" });
   if (error) back({ error: `Could not save: ${error.message}` });
+
+  // Delivery estimates per store (blank fee = unknown, no estimate shown on the product page).
+  const { stores } = await getRefData();
+  const num = (k: string) => { const t = str(fd, k); return t === "" ? null : Number(t); };
+  const del = [];
+  for (const st of stores) {
+    const fee = num(`del_fee_${st.slug}`);
+    const freeAbove = num(`del_free_${st.slug}`);
+    if (fee != null && (!Number.isFinite(fee) || fee < 0 || fee > 999)) back({ error: `${st.name}: delivery fee must be 0–999.` });
+    if (freeAbove != null && (!Number.isFinite(freeAbove) || freeAbove < 0 || freeAbove > 100000)) back({ error: `${st.name}: free delivery above must be 0–100000.` });
+    del.push({ store_id: st.id, fee, free_above: freeAbove, updated_at: now });
+  }
+  if (del.length) {
+    const { error: ed } = await sb!.from("store_delivery_rules").upsert(del, { onConflict: "store_id" });
+    if (ed) back({ error: `Could not save delivery rules: ${ed.message}` });
+  }
   revalidatePath("/admin", "layout");
   back({ ok: "Settings saved." });
 }

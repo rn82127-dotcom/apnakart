@@ -92,6 +92,45 @@ BuyHatke-style price comparison + deals site. Only products up to ₹999. No Mee
 - Tests: `cd scraper && npm test` (PGlite + pg_trgm; 12 tests incl. boAt Airdopes 141 match, 64GB vs 128GB, pack of 2 vs 1, colours, designs).
 - Live result 30 Nov: 199 groups / 403 products, 0 same-store violations. Deliberately precision-first (manual review of a 60-group sample on a copy of live data: ~85–90% clearly correct; misses are favoured over wrong merges). Known weak spots: lipstick shades missing from one title, generic one-line titles. Use Unlink for bad groups.
 
+## Update 1 Dec 2026: Part 2 done (fake features + legal pages) — LIVE
+- Migration 0007_alerts_newsletter_ratelimit.sql (applied live): `rate_limits` table + `rate_limit_hit(ip, action, max)` (per IP per hour, rows older than 1 day auto-deleted), `subscribers` (email, consent_at, confirmed, unsubscribe_token), `alerts.consent_at`.
+- Price alert: email now required, honeypot field `website`, rate limit 10/IP/hour (lib/guard.ts). Toast is honest: "Saved at ₹X. We'll email you when alerts go live." Switch back to "Alert set" in Part 6.
+- Newsletter: saves to `subscribers` (app/newsletter-actions.ts), honeypot `company`, 5/IP/hour. Toast: "Saved. We'll email you when the newsletter starts."
+- New pages: /about, /contact, /privacy (DPDP Act 2023 wording), /terms, /affiliate-disclosure (components/legal/LegalPage.tsx, contact email env NEXT_PUBLIC_CONTACT_EMAIL, default sanjeeb005@gmail.com). Footer links fixed; social icons removed (no real accounts yet, add back with real URLs).
+- "every hour" text replaced with "Prices updated several times a day" (Footer, Hero, BatchPage, category page).
+- Deploy script: /deploy.py style upload via Vercel API (v2/files + v13/deployments, target production, regions bom1).
+
+## Update 1 Dec 2026: Part 3 done (freshness + price drops) — LIVE
+- Migration 0008_freshness_drops.sql (applied live): settings `freshness` {stale_hours 72, verify_after_hours 48, verify_batch 60} and `price_drops` {window_hours 48, min_pct 5}; `setting_num()` helper; `product_cards` view now ignores offers with last_checked_at older than stale_hours (listings, drops, lowest price, store counts), and `drop` > 0 only when the latest price change is inside window_hours and ≥ min_pct. Same columns, so product_cards_mv just refreshes (pg_cron 15 min). Live after refresh: 68,273 cards, 609 real drops (was 970).
+- Admin → Settings: new "Freshness & price drops" card (stale hours, drop window, min %).
+- Product page: stale offers stay visible with "Price may have changed", excluded from best/lowest price; products with no fresh offer still open (lib/data.ts staleCardRow). Web stale threshold is lib/data.ts STALE_HOURS (72) — keep in sync with settings.
+- JSON-LD: AggregateOffer from fresh in-stock offers only + availability InStock; otherwise Offer with OutOfStock.
+- Stale-offer verifier: scraper/src/verify.ts + scraper/src/lib/pageCheck.ts + web route /api/scrape/page (bom1, secret, store hosts allow-list). Picks oldest in-stock offers not checked for verify_after_hours, reads the product page (Flipkart state / JSON-LD / meta). Updates price+stock only on a successful read; 404/410 = out of stock; any failure changes nothing. Runs at the end of scraper/refresh.sh and as job `verify` in scrape.yml (scheduled runs). Parser tested on a Croma page; Flipkart/Shopsy/Snapdeal untested (sandbox IP blocked) — first run: `DRY_RUN=1 npx tsx src/verify.ts --batch 10`. JioMart pages carry no price in JSON-LD, so JioMart offers are left unchanged (they refresh via search crawls).
+- Note: today every offer is fresh (0 stale) because the 6-hourly refresh is running. If refreshes stop for 72 h, listings will empty out — keep the scheduled refresh / GitHub Action alive.
+
+## Update 1 Dec 2026: Part 4 done (settings from DB, auto-approve rule, popularity, fast /go) — LIVE
+- Migration 0009_popularity_settings.sql (applied live): `product_views` table, `is_bot_ua()`, `compute_popularity()` (3 × clicks + 1 × views, 7 days, bots skipped, max 1 per IP per offer/product per hour; pg_cron hourly at :07; views older than 30 days deleted), index on product_cards_mv(popularity). auto_approve setting is now a rule: {enabled, max_price 999, min_title_length 16, require_image, require_category}.
+- Scraper reads settings at start (scraper/src/lib/settings.ts): scrape_limits.per_run_max_pages, auto_approve rule, refresh_interval_minutes. Env (SCRAPE_MAX_PAGES, AUTO_APPROVE) is only a fallback. `--max-pages N` flag overrides per run (popular refresh = 5).
+- Refresh intervals: scraper/src/gate.ts (stamps `settings.refresh_state`), used by refresh.sh and scrape.yml ("Interval gate" step).
+- Removed the outdated "TODO build affiliate_url" in scraper db.ts.
+- Web: /api/view (beacon from product page, bots skipped) → product_views. "Popular" sort appears only when ≥ 50 live cards have popularity > 0 (lib/data.ts POPULAR_MIN_PRODUCTS); otherwise falls back to Recommended.
+- /go/[offerId]: redirects first, logs the click in the background with Next 16 `after()` (also /api/view).
+- Admin Settings: Auto-approve card now describes the rule (min rating field removed).
+
+## Update 1 Dec 2026: Part 5 done (small data items) — LIVE
+- **Price history size (checked 1 Dec 2026):** 11 MB, 73,351 rows (database 295 MB of the 500 MB free limit). Rows are written only on a price change, so nothing is deleted now. Migration 0010 adds `compact_price_history(days)` (for rows older than 180 days keeps only the last row per offer per IST day) and a monthly pg_cron job `compact-price-history` (1st of month, 03:00 IST). It is a no-op until history is 180 days old.
+- **Delivery charges:** table `store_delivery_rules` (store_id, fee, free_above, note). Stores don't expose delivery charges in listings, so these are admin estimates: Admin → Settings → "Delivery charges" (blank fee = unknown, no estimate shown). Product page → Compare Prices shows "Est. final ₹X (incl. ₹Y delivery, estimated)" or "(free delivery, estimated)" for in-stock offers when a rule exists. Rules are cached 10 min in `lib/data.ts getDeliveryRules()`. **Currently empty — fill them in admin.**
+- **Title updates:** `scraper/src/lib/db.ts upsertItems` now updates an existing product's title when the store's title changes (max 100 per batch; slug never changes so URLs stay stable) and re-runs `match_products` for those products. Returns `retitled` count.
+- **Daily backup:** `.github/workflows/backup.yml` runs pg_dump 17 at 02:30 IST through the Supabase session pooler and keeps a private artifact for 30 days. Needs repo secrets `SUPABASE_DB_URL` (session pooler, port 5432, with the DB password) and `BACKUP_PASSPHRASE` (dump is gpg-encrypted because the repo is public). Will run once the repo is pushed (Part 1).
+
+### Restore from a backup
+1. GitHub → Actions → "Daily DB backup" → pick a run → download artifact `apnakart-db-YYYY-MM-DD` and unzip → `apnakart-YYYY-MM-DD.dump.gpg`. Decrypt: `gpg -o apnakart-YYYY-MM-DD.dump -d apnakart-YYYY-MM-DD.dump.gpg` (asks for BACKUP_PASSPHRASE). The repo is public, so the dump is always encrypted.
+2. Into a fresh Supabase project (recommended) or the same one: install PostgreSQL 17 client tools, then
+   `pg_restore --no-owner --no-privileges --clean --if-exists -d "<SESSION_POOLER_URL>" --schema=public apnakart-YYYY-MM-DD.dump`
+   (add `--schema=auth` only when restoring into an empty project; restoring `auth` over a live project will log admins out).
+3. Re-enable extensions if a fresh project: `create extension if not exists pg_trgm; create extension if not exists pg_cron;` and re-run the pg_cron `cron.schedule(...)` lines from migrations 0003, 0009, 0010.
+4. `select refresh_product_cards();` (or wait for the 15-minute cron), then point Vercel env SUPABASE_URL / keys to the project if it changed.
+5. To inspect without restoring: `pg_restore -l file.dump` lists contents; `pg_restore -f out.sql file.dump` writes plain SQL.
 ## Part 1 done (1 Dec 2026): security + GitHub
 - web: Next.js 14.2.35 -> 16.4.6 (Turbopack build), React 19.3.1, @supabase/ssr 0.12, postcss 8.5 (npm audit: 0 vulnerabilities). TypeScript pinned ~5.9.
 - middleware.ts renamed to proxy.ts (`export async function proxy`), same /admin guard.

@@ -34,6 +34,7 @@ export function Listing({ initial, categories, batch: initialBatch, tabs = false
   const pageBase = useMemo(() => ({ ...base, max: batch, pageSize }), [base, batch, pageSize]);
   const [f, setF] = useState<ListFilters>(() => defaultFilters({ ...base, max: initialBatch, pageSize }));
   const [maxDraft, setMaxDraft] = useState(f.max);
+  const hasPopular = !!initial.hasPopular;
   const [items, setItems] = useState<P[]>(initial.items);
   const [total, setTotal] = useState(initial.total);
   const [page, setPage] = useState(0);
@@ -162,7 +163,7 @@ export function Listing({ initial, categories, batch: initialBatch, tabs = false
         <label style={{ fontSize: 13, color: "var(--muted)" }}>
           Sort by{" "}
           <select value={f.sort} onChange={(e) => set({ sort: e.target.value as SortKey })}>
-            {SORTS.map(([k, l]) => (
+            {SORTS.filter(([k]) => k !== "pop" || hasPopular || f.sort === "pop").map(([k, l]) => (
               <option key={k} value={k}>{l}</option>
             ))}
           </select>

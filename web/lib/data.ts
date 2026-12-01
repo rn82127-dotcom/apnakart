@@ -88,7 +88,12 @@ const toOffer = (r: Row): Offer => ({
   mrp: Number(r.mrp ?? r.price),
   inStock: r.in_stock,
   lastCheckedAt: r.last_checked_at,
+  stale: isStale(r.last_checked_at),
 });
+
+/** Offers not checked within this many hours are hidden from listings (settings.freshness.stale_hours, same default). */
+export const STALE_HOURS = 72;
+export const isStale = (iso: string | null | undefined) => !iso || Date.now() - new Date(iso).getTime() > STALE_HOURS * 3_600_000;
 
 function logErr(where: string, error: unknown) {
   if (error) console.error(`[data] ${where}:`, error);
@@ -239,6 +244,7 @@ function memFilter(items: ProductCard[], f: ListFilters, leafs: string[] | null)
 }
 
 const MEM_SORT: Record<Exclude<SortKey, "mix">, (a: ProductCard, b: ProductCard) => number> = {
+  pop: (a, b) => b.popularity - a.popularity || a.price - b.price,
   low: (a, b) => a.price - b.price,
   disc: (a, b) => pctOff(b.price, b.mrp) - pctOff(a.price, a.mrp) || a.price - b.price,
   drop: (a, b) => b.drop - a.drop,
@@ -349,6 +355,7 @@ async function mixedPage(src: Src, f: ListFilters, leafs: string[] | null, useDi
 }
 
 const SORT_COL: Record<Exclude<SortKey, "mix">, [string, boolean][]> = {
+  pop: [["popularity", false], ["price", true]],
   low: [["price", true]],
   disc: [["discount_pct", false], ["price", true]],
   drop: [["drop", false]],
@@ -389,8 +396,28 @@ async function poolPage(src: Src, f: ListFilters, leafs: string[] | null, cats: 
 }
 
 /** One page of products with every filter applied server-side. */
+/** Popular sort is offered once at least this many live cards have a 7-day popularity score. */
+const POPULAR_MIN_PRODUCTS = 50;
+let popularCache: { at: number; ok: boolean } | null = null;
+async function hasPopularData(): Promise<boolean> {
+  if (popularCache && Date.now() - popularCache.at < 10 * 60_000) return popularCache.ok;
+  const src = await cardSource();
+  if (!src) return false;
+  const { count, error } = await run(src.sb.from(src.table).select("id", { count: "exact", head: true }).gt("popularity", 0));
+  logErr("popular count", error);
+  popularCache = { at: Date.now(), ok: (count ?? 0) >= POPULAR_MIN_PRODUCTS };
+  return popularCache.ok;
+}
+
 export async function queryProducts(input: Partial<ListFilters> = {}): Promise<ListResult> {
+  const [res, hasPopular] = await Promise.all([queryProductsInner(input), hasPopularData()]);
+  return { ...res, hasPopular };
+}
+
+async function queryProductsInner(input: Partial<ListFilters> = {}): Promise<ListResult> {
   const f = defaultFilters(input);
+  // Popular sort without data falls back to the default mix.
+  if (f.sort === "pop" && !(await hasPopularData())) f.sort = "mix";
   const cats = await getCategories();
   const leafs = resolveLeafs(f, cats);
   if (leafs && !leafs.length) return empty(f);
@@ -549,13 +576,66 @@ function dailyLowest(events: { offer_id: string; price: number; recorded_at: str
   return out;
 }
 
+/** Card-shaped row for an approved product that has no fresh in-stock offer (so it is not in product_cards). */
+async function staleCardRow(sb: NonNullable<ReturnType<typeof getPublicClient>>, slug: string): Promise<Row | null> {
+  const { data: p, error } = await sb
+    .from("products")
+    .select("id, slug, title, brand, image_url, status, popularity, rating, rating_count, created_at, match_group_id, categories(slug, name, parent:categories(slug, name)), offers(id, price, mrp, in_stock, stores(slug))")
+    .eq("slug", slug)
+    .eq("status", "approved")
+    .maybeSingle();
+  logErr("stale card", error);
+  if (!p) return null;
+  const offers = ((p.offers ?? []) as Row[]).sort((a, b) => Number(b.in_stock) - Number(a.in_stock) || Number(a.price) - Number(b.price));
+  const o = offers[0];
+  if (!o) return null;
+  const c = (p.categories ?? {}) as Row;
+  return {
+    ...p,
+    category_slug: c.slug,
+    category_name: c.name,
+    root_category_slug: c.parent?.slug ?? c.slug,
+    root_category_name: c.parent?.name ?? c.name,
+    offer_id: o.id,
+    price: o.price,
+    mrp: o.mrp ?? o.price,
+    store_slug: o.stores?.slug,
+    store_count: new Set(offers.map((x) => x.stores?.slug)).size,
+    drop: 0,
+    has_coupon: false,
+    group_size: 1,
+    is_primary: true,
+  };
+}
+
+export interface DeliveryRule { freeAbove: number | null; fee: number | null; note: string | null }
+let deliveryCache: { at: number; map: Map<string, DeliveryRule> } | null = null;
+/** Per-store delivery estimates (migration 0010). Cached 10 min; empty on error. */
+export async function getDeliveryRules(): Promise<Map<string, DeliveryRule>> {
+  if (deliveryCache && Date.now() - deliveryCache.at < 600_000) return deliveryCache.map;
+  const sb = getPublicClient();
+  const map = new Map<string, DeliveryRule>();
+  if (sb) {
+    const { data, error } = await sb.from("store_delivery_rules").select("free_above, fee, note, stores(slug)");
+    if (error) console.warn("[data] delivery rules", error.message);
+    for (const r of (data ?? []) as Row[]) {
+      const slug = (Array.isArray(r.stores) ? r.stores[0]?.slug : r.stores?.slug) as string | undefined;
+      if (slug) map.set(slug, { freeAbove: r.free_above == null ? null : Number(r.free_above), fee: r.fee == null ? null : Number(r.fee), note: r.note ?? null });
+    }
+  }
+  deliveryCache = { at: Date.now(), map };
+  return map;
+}
+
 export async function getProductDetail(slug: string): Promise<ProductDetail | null> {
   const sb = getPublicClient();
   if (!sb) return mockProductDetail(slug);
 
   const src = (await cardSource())!;
-  const { data: cardRow, error: e1 } = await run(src.sb.from(src.table).select("*").eq("slug", slug).maybeSingle());
+  const { data: cardRow0, error: e1 } = await run(src.sb.from(src.table).select("*").eq("slug", slug).maybeSingle());
   logErr("product_card", e1);
+  // Product hidden from listings because all its offers are stale / out of stock: keep the page, built from the product row.
+  const cardRow = cardRow0 ?? (await staleCardRow(sb, slug));
   if (!cardRow) return null;
   const card = toCard(cardRow);
 
@@ -578,9 +658,14 @@ export async function getProductDetail(slug: string): Promise<ProductDetail | nu
     .order("price");
   logErr("offers", eo);
   // In-stock offers first, each group by price; one row per store (its cheapest offer).
-  const sorted = (offerRows ?? []).map(toOffer).filter((o: Offer) => !!o.store).sort((a: Offer, b: Offer) => Number(b.inStock) - Number(a.inStock) || a.price - b.price);
+  const sorted = (offerRows ?? []).map(toOffer).filter((o: Offer) => !!o.store).sort((a: Offer, b: Offer) => Number(b.inStock && !b.stale) - Number(a.inStock && !a.stale) || Number(b.inStock) - Number(a.inStock) || a.price - b.price);
   const seenStore = new Set<string>();
   const offers = sorted.filter((o: Offer) => (seenStore.has(o.store) ? false : (seenStore.add(o.store), true)));
+  const rules = await getDeliveryRules();
+  for (const o of offers) {
+    const r = rules.get(o.store);
+    if (r && r.fee != null) o.deliveryFee = r.freeAbove != null && o.price >= r.freeAbove ? 0 : r.fee;
+  }
   const { data: hist } = offers.length
     ? await sb
         .from("price_history")

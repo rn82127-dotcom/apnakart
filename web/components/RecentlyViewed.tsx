@@ -29,8 +29,15 @@ export function pushRecent(item: RecentItem) {
 }
 
 /** Records a product view in localStorage. Render on the product page. */
-export function TrackView({ item }: { item: RecentItem }) {
+export function TrackView({ item, productId }: { item: RecentItem; productId?: string }) {
   useEffect(() => pushRecent(item), [item]);
+  // One view per page load for the Popular sort (server skips bots; SQL dedupes per IP per hour).
+  useEffect(() => {
+    if (!productId) return;
+    const body = JSON.stringify({ productId });
+    if (!navigator.sendBeacon?.("/api/view", new Blob([body], { type: "application/json" })))
+      fetch("/api/view", { method: "POST", body, headers: { "Content-Type": "application/json" }, keepalive: true }).catch(() => {});
+  }, [productId]);
   return null;
 }
 

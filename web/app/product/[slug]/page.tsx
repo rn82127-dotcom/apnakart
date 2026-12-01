@@ -51,11 +51,12 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
   const under = similarCeiling(card.price);
   const similar = await getSimilar(card, 24, under);
 
-  const best = offers.find((o) => o.inStock) ?? offers[0];
+  const live = offers.filter((o) => o.inStock && !o.stale);
+  const best = live[0] ?? offers[0];
   const bestPrice = best?.price ?? card.price;
   const bestStore = best?.store ?? card.store;
   const eff = effectivePrice(bestPrice, d.coupons.filter((c) => c.store === bestStore));
-  const highest = offers.reduce((m, o) => (o.inStock && o.price > m.price ? o : m), best ?? offers[0]);
+  const highest = live.reduce((m, o) => (o.price > m.price ? o : m), best ?? offers[0]);
   const off = pctOff(bestPrice, card.mrp);
   const url = `${SITE_URL}/product/${card.slug}`;
   const specs = buildKeySpecs(card, d.specs, offers, d.history).slice(0, 12);
@@ -68,19 +69,23 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
     image: [card.image.startsWith("http") ? card.image : `${SITE_URL}${card.image}`],
     brand: card.brand ? { "@type": "Brand", name: card.brand } : undefined,
     aggregateRating: card.ratingCount ? { "@type": "AggregateRating", ratingValue: card.rating, reviewCount: card.ratingCount } : undefined,
-    offers: {
-      "@type": "AggregateOffer",
-      priceCurrency: "INR",
-      lowPrice: Math.min(...offers.map((o) => o.price)),
-      highPrice: Math.max(...offers.map((o) => o.price)),
-      offerCount: offers.length,
-    },
+    // Prices only from fresh, in-stock offers; with none, the product is reported out of stock.
+    offers: live.length
+      ? {
+          "@type": "AggregateOffer",
+          priceCurrency: "INR",
+          lowPrice: Math.min(...live.map((o) => o.price)),
+          highPrice: Math.max(...live.map((o) => o.price)),
+          offerCount: live.length,
+          availability: "https://schema.org/InStock",
+        }
+      : { "@type": "Offer", priceCurrency: "INR", price: bestPrice, availability: "https://schema.org/OutOfStock", url },
   };
 
   return (
     <SiteShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <TrackView item={{ slug: card.slug, title: card.title, image: card.image, price: bestPrice, store: bestStore }} />
+      <TrackView productId={card.id} item={{ slug: card.slug, title: card.title, image: card.image, price: bestPrice, store: bestStore }} />
       <div className="pd-body">
         <div className="pd-wrap">
           <nav className="pd-crumb" aria-label="Breadcrumb">
@@ -146,11 +151,14 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
                       <StoreBadge store={o.store} className="pd-badge" size={40} />
                       <div>
                         <h3>{STORES[o.store]?.name ?? o.store}{o.id === best?.id && <span className="pd-tag">BEST PRICE</span>}</h3>
-                        <p>{o.inStock ? "In stock" : <span className="pd-out">Out of stock</span>}</p>
+                        <p>{!o.inStock ? <span className="pd-out">Out of stock</span> : o.stale ? <span className="pd-out">Price may have changed</span> : "In stock"}</p>
                       </div>
                       <div className="pd-sp">
                         <b>{inr(o.price)}</b>
                         {o.mrp > o.price && <small className="pd-mrp"><s>{inr(o.mrp)}</s> · {oOff}% off</small>}
+                        {o.inStock && o.deliveryFee != null && (
+                          <small>Est. final {inr(o.price + o.deliveryFee)} {o.deliveryFee === 0 ? "(free delivery, estimated)" : `(incl. ${inr(o.deliveryFee)} delivery, estimated)`}</small>
+                        )}
                         <small>updated <TimeAgo iso={o.lastCheckedAt} /></small>
                       </div>
                       <a className="pd-go" href={`/go/${o.id}`} rel="nofollow sponsored noopener" target="_blank">Buy →</a>

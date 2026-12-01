@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { NewsletterForm } from "./NewsletterForm";
-import { FacebookIcon, InstagramIcon, TelegramIcon, WhatsAppIcon } from "./icons";
 
 export function Footer() {
   return (
@@ -34,28 +33,23 @@ export function Footer() {
           <div>
             <h5>Company</h5>
             <ul>
-              <li><Link href="/">About Us</Link></li>
-              <li><Link href="/">Contact</Link></li>
-              <li><Link href="/">Privacy Policy</Link></li>
-              <li><Link href="/">Terms</Link></li>
+              <li><Link href="/about">About Us</Link></li>
+              <li><Link href="/contact">Contact</Link></li>
+              <li><Link href="/privacy">Privacy Policy</Link></li>
+              <li><Link href="/terms">Terms</Link></li>
+              <li><Link href="/affiliate-disclosure">Affiliate Disclosure</Link></li>
             </ul>
           </div>
           <div>
             <h5>Join our newsletter</h5>
             <p style={{ fontSize: 13 }}>The best drops under ₹999, once a week.</p>
             <NewsletterForm />
-            <div className="soc">
-              <a href="#" aria-label="WhatsApp"><WhatsAppIcon /></a>
-              <a href="#" aria-label="Facebook"><FacebookIcon /></a>
-              <a href="#" aria-label="Telegram"><TelegramIcon /></a>
-              <a href="#" aria-label="Instagram"><InstagramIcon /></a>
-            </div>
           </div>
         </div>
         <div className="fb">
           <p>© {new Date().getFullYear()} ApnaKart</p>
           <p>
-            Disclosure: ApnaKart earns a commission from affiliate links at no extra cost to you. Prices update every hour; please
+            Disclosure: ApnaKart earns a commission from affiliate links at no extra cost to you. Prices updated several times a day; please
             check the final price on the store.
           </p>
         </div>

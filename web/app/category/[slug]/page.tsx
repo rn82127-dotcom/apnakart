@@ -48,7 +48,7 @@ export default async function CategoryPage(props: { params: Promise<{ slug: stri
         <div className="page-head">
           <h1>{category.name} under ₹999</h1>
           <p>
-            {feed.total.toLocaleString("en-IN")} products compared across Flipkart, Shopsy, JioMart and Snapdeal. Prices refresh every hour.
+            {feed.total.toLocaleString("en-IN")} products compared across Flipkart, Shopsy, JioMart and Snapdeal. Prices updated several times a day.
           </p>
           {subs.length > 0 && (
             <div className="batch-links" aria-label={`${category.name} sub-categories`}>

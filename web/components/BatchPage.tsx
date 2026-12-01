@@ -29,7 +29,7 @@ export async function BatchPage({ limit }: { limit: number }) {
           <h1>Products under ₹{limit}</h1>
           <p>
             {feed.total.toLocaleString("en-IN")} deals under ₹{limit}, compared across Flipkart, Shopsy, JioMart and Snapdeal.
-            Prices refresh every hour.
+            Prices updated several times a day.
           </p>
           <div className="batch-links">
             {BATCHES.map((b) => (

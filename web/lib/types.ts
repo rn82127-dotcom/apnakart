@@ -57,6 +57,10 @@ export interface Offer {
   mrp: number;
   inStock: boolean;
   lastCheckedAt: string;
+  /** Not checked within STALE_HOURS: excluded from the lowest price, shown with "Price may have changed". */
+  stale?: boolean;
+  /** Estimated delivery charge from store_delivery_rules (admin estimate); undefined = unknown. */
+  deliveryFee?: number;
 }
 
 export interface PricePoint {

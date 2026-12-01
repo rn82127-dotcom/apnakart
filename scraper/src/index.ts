@@ -19,6 +19,7 @@ import { politeDelay, sleep } from "./lib/http.js";
 import { finishRun, lookupIds, startRun, upsertItems } from "./lib/db.js";
 import { progressKey, readProgress, resumePoint, saveProgress, type ProgressEntry } from "./lib/progress.js";
 import { telegram } from "./lib/telegram.js";
+import { loadSettings, settings } from "./lib/settings.js";
 import type { Adapter, ScrapeStats, StoreSlug } from "./types.js";
 
 function arg(name: string) {
@@ -175,6 +176,8 @@ async function main() {
   const stores = (only ? only.split(",") : Object.keys(ADAPTERS)) as StoreSlug[];
   for (const s of stores) if (!ADAPTERS[s]) throw new Error(`Unknown store: ${s}`);
 
+  await loadSettings(Number(arg("max-pages")) || undefined);
+  console.log(`[scraper] settings from ${settings.source}: max ${config.maxPages} pages, auto-approve ${settings.approve.enabled ? "rule" : "off"}`);
   const { leaves: all, source } = await loadLeaves();
   const leaves = selectLeaves(all, arg("category"), arg("slice"));
   console.log(`[scraper] ${leaves.length}/${all.length} leaf categories (from ${source}) × ${stores.join(",")}; max ${config.maxPages} pages each${flag("resume") ? "; resume" : ""}`);

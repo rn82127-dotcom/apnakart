@@ -16,17 +16,17 @@ export function AlertCard({ productId, price, effective }: { productId: string; 
   const [channels, setChannels] = useState<Channel[]>(["push", "email"]);
   const [email, setEmail] = useState("");
   const [bis, setBis] = useState(true);
+  const [hp, setHp] = useState("");
   const [pending, start] = useTransition();
 
   const submit = () => {
     const value = target === "custom" ? Number(custom) : target;
     if (!value || value <= 0) return toast("Enter a target price");
-    if (channels.includes("email") && !/^\S+@\S+\.\S+$/.test(email)) return toast("Enter your email for email alerts");
+    if (!/^\S+@\S+\.\S+$/.test(email)) return toast("Enter your email. Alerts start by email.");
     start(async () => {
-      // TODO: Web Push: register a service worker and pass the PushSubscription as push_sub.
-      // TODO: WhatsApp: needs a WhatsApp Business API provider; channel is stored, sending is not built yet.
-      const res = await createAlert({ productId, targetPrice: value, channels, email: email || null, backInStock: bis });
-      toast(res.ok ? `Alert set at ${inr(value)}${res.mock ? " (preview mode)" : ""}` : res.error ?? "Could not set alert");
+      // Sending is not live yet (Part 6). Push and WhatsApp come later; email is required for now.
+      const res = await createAlert({ productId, targetPrice: value, channels, email: email || null, backInStock: bis, website: hp });
+      toast(res.ok ? `Saved at ${inr(value)}. We'll email you when alerts go live.` : res.error ?? "Could not save alert");
     });
   };
 
@@ -55,9 +55,8 @@ export function AlertCard({ productId, price, effective }: { productId: string; 
           </label>
         ))}
       </div>
-      {channels.includes("email") && (
-        <input className="pd-input" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email for alerts" />
-      )}
+      <input type="text" name="website" value={hp} onChange={(e) => setHp(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: -9999, width: 1, height: 1, opacity: 0 }} />
+      <input className="pd-input" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email for alerts" />
       <div className="pd-bis">
         <span><BoxIcon />Back-in-stock alert</span>
         <button type="button" className={`pd-sw2${bis ? " pd-on" : ""}`} role="switch" aria-checked={bis} aria-label="Back-in-stock alert" onClick={() => setBis((v) => !v)} />

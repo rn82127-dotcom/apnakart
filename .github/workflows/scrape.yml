@@ -45,7 +45,8 @@ jobs:
       MYNTRA_PROXY_URL: ${{ secrets.MYNTRA_PROXY_URL }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-      AUTO_APPROVE: ${{ secrets.AUTO_APPROVE }}
+      AUTO_APPROVE: ${{ secrets.AUTO_APPROVE }} # fallback only; admin → Settings wins
+      SCRAPE_MAX_PAGES: "25" # fallback only; settings.scrape_limits wins (manual max_pages passes --max-pages)
       # Manual inputs reach shell commands only through env vars and are validated in the "Validate inputs" step.
       IN_STORE: ${{ github.event.inputs.store }}
       IN_CATEGORY: ${{ github.event.inputs.category }}
@@ -77,7 +78,6 @@ jobs:
           echo "run=$run" >> "$GITHUB_OUTPUT"
           hour=$(date -u +%H); hour=$((10#$hour))
           echo "slice=$((hour % 6))/6" >> "$GITHUB_OUTPUT"
-          echo "popular=$((hour % 2))" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v5
         if: steps.gate.outputs.run == 'true'
@@ -100,19 +100,50 @@ jobs:
         if: steps.gate.outputs.run == 'true' && github.event.inputs.category != ''
         env:
           CATEGORY: ${{ env.IN_CATEGORY }}
-          SCRAPE_MAX_PAGES: ${{ steps.gate.outputs.max_pages }}
-        run: npx tsx src/index.ts --store "$MATRIX_STORE" --category "$CATEGORY"
+          PAGES: ${{ steps.gate.outputs.max_pages }}
+        run: npx tsx src/index.ts --store "$MATRIX_STORE" --category "$CATEGORY" --max-pages "$PAGES"
+
+      # Refresh intervals come from admin → Settings (settings.refresh_interval_minutes) via src/gate.ts.
+      - name: Interval gate
+        id: due
+        if: steps.gate.outputs.run == 'true' && github.event.inputs.category == ''
+        run: |
+          npx tsx src/gate.ts others "$MATRIX_STORE" 6 | sed 's/^run=/others=/' >> "$GITHUB_OUTPUT"
+          npx tsx src/gate.ts popular "$MATRIX_STORE" | sed 's/^run=/popular=/' >> "$GITHUB_OUTPUT"
 
       - name: Crawl ${{ matrix.store }} slice ${{ steps.gate.outputs.slice }}
-        if: steps.gate.outputs.run == 'true' && github.event.inputs.category == ''
+        if: steps.gate.outputs.run == 'true' && github.event.inputs.category == '' && steps.due.outputs.others == 'true'
         env:
           SLICE: ${{ steps.gate.outputs.slice }}
-          SCRAPE_MAX_PAGES: ${{ steps.gate.outputs.max_pages }}
         run: npx tsx src/index.ts --store "$MATRIX_STORE" --slice "$SLICE"
 
-      - name: Refresh popular categories (every other hour, 5 pages)
-        if: steps.gate.outputs.run == 'true' && github.event.inputs.category == '' && steps.gate.outputs.popular == '1'
+      - name: Refresh popular categories (5 pages)
+        if: steps.gate.outputs.run == 'true' && github.event.inputs.category == '' && steps.due.outputs.popular == 'true'
         env:
-          SCRAPE_MAX_PAGES: "5"
           SCRAPE_TIME_BUDGET_MIN: "8"
-        run: npx tsx src/index.ts --store "$MATRIX_STORE" --category popular
+        run: npx tsx src/index.ts --store "$MATRIX_STORE" --category popular --max-pages 5
+
+  verify:
+    # Re-checks the oldest offers on their product pages (small batch). Never marks out of stock on a failed fetch.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: github.event_name == 'schedule'
+    concurrency:
+      group: verify
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: scraper
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      SCRAPE_SECRET: ${{ secrets.SCRAPE_SECRET }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scraper/package-lock.json
+      - run: npm ci
+      - run: npx tsx src/verify.ts

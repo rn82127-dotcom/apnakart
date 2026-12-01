@@ -1,3 +1,4 @@
+import { autoApproves } from "./settings.js";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { config } from "../config.js";
 import type { ScrapeStats, ScrapedItem, StoreSlug } from "../types.js";
@@ -89,7 +90,8 @@ export async function upsertItems(items: ScrapedItem[], ids: Awaited<ReturnType<
       variant_key: i.variantKey ?? null,
       rating: i.rating ?? null,
       rating_count: i.ratingCount ?? 0,
-      status: config.autoApprove ? "approved" : "pending",
+      // Rule-based auto-approve from settings (lib/settings.ts); everything else goes to the approval queue.
+      status: autoApproves(i, i.categorySlug ? ids.category.get(i.categorySlug) : null) ? "approved" : "pending",
     }));
     // ignoreDuplicates: never overwrite an existing product (e.g. reset an approved one back to pending).
     const { error: e2 } = await db().from("products").upsert(rows, { onConflict: "slug", ignoreDuplicates: true });
@@ -101,6 +103,28 @@ export async function upsertItems(items: ScrapedItem[], ids: Awaited<ReturnType<
       const id = bySlug.get(rows[k].slug);
       if (id) productByStoreId.set(i.storeProductId, id);
     });
+  }
+
+  // Title updates: stores rename listings (new pack size, colour, typo fixes). Update the title only, never the slug,
+  // so product URLs stay stable; the changed products are re-matched across stores below.
+  const retitled: string[] = [];
+  const known = items.filter((i) => !fresh.includes(i) && productByStoreId.has(i.storeProductId) && i.title?.trim().length >= 8);
+  if (known.length) {
+    const pids = [...new Set(known.map((i) => productByStoreId.get(i.storeProductId)!))];
+    const { data: cur, error: et } = await db().from("products").select("id, title").in("id", pids);
+    if (et) console.warn("[db] title read", et.message);
+    const titleOf = new Map((cur ?? []).map((p) => [p.id as string, p.title as string]));
+    const seen = new Set<string>();
+    for (const i of known) {
+      const id = productByStoreId.get(i.storeProductId)!;
+      const t = i.title.trim();
+      if (seen.has(id) || !titleOf.has(id) || titleOf.get(id) === t) continue;
+      seen.add(id);
+      if (retitled.length >= 100) break;
+      const { error: eu } = await db().from("products").update({ title: t }).eq("id", id);
+      if (eu) console.warn("[db] title update", eu.message);
+      else retitled.push(id);
+    }
   }
 
   // Backfill Key Specs on products saved before the scraper read them (only where specs are still thin).
@@ -129,7 +153,6 @@ export async function upsertItems(items: ScrapedItem[], ids: Awaited<ReturnType<
       store_id: storeId,
       store_product_id: i.storeProductId,
       url: i.url,
-      // TODO: build affiliate_url via Cuelinks / store affiliate programme.
       price: i.price,
       mrp: i.mrp ?? null,
       in_stock: i.inStock,
@@ -140,8 +163,8 @@ export async function upsertItems(items: ScrapedItem[], ids: Awaited<ReturnType<
 
   // Cross-store matching for the products created in this batch (migration 0006, public.match_products).
   const freshIds = fresh.map((i) => productByStoreId.get(i.storeProductId)).filter((x): x is string => !!x);
-  const grouped = await matchProducts(freshIds);
-  return { inserted: fresh.length, updated: offers.length - fresh.length, grouped };
+  const grouped = await matchProducts([...freshIds, ...retitled]);
+  return { inserted: fresh.length, updated: offers.length - fresh.length, grouped, retitled: retitled.length };
 }
 
 let matchUnavailable = false;

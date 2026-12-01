@@ -1,8 +1,8 @@
 import { AdminShell } from "@/components/admin/AdminShell";
 import { SubmitButton } from "@/components/admin/AdminClient";
-import { ClockIcon, PulseIcon, ShieldCheckIcon } from "@/components/icons";
+import { ClockIcon, PulseIcon, ShieldCheckIcon, TagIcon } from "@/components/icons";
 import { saveSettings } from "./actions";
-import { categoryTree, getRefData, getSettings, pendingCount, requireAdminPage } from "@/lib/admin";
+import { categoryTree, getDeliveryRulesAdmin, getRefData, getSettings, pendingCount, requireAdminPage } from "@/lib/admin";
 import { timeAgo } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +13,7 @@ const STORE_NAMES: Record<string, string> = { flipkart: "Flipkart", shopsy: "Sho
 export default async function AdminSettingsPage(props: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const searchParams = await props.searchParams;
   const admin = await requireAdminPage();
-  const [s, refs, pending] = await Promise.all([getSettings(), getRefData(), pendingCount()]);
+  const [s, refs, pending, delivery] = await Promise.all([getSettings(), getRefData(), pendingCount(), getDeliveryRulesAdmin()]);
   const roots = categoryTree(refs.categories);
   const othersHours = Math.round((s.refresh.others / 60) * 10) / 10;
   const stamp = (k: string) => (s.updatedAt[k] ? `Updated ${timeAgo(s.updatedAt[k])}` : "Default");
@@ -59,11 +59,48 @@ export default async function AdminSettingsPage(props: { searchParams: Promise<{
           <div className="ad-form">
             <label className="ad-chk ad-wide ad-switch">
               <input type="checkbox" name="auto_approve" defaultChecked={s.autoApprove.enabled} />
-              <span><b>Publish new scraped products without review</b><small>Off: new products wait in the approval queue.</small></span>
+              <span><b>Auto-approve new products that pass the rule</b><small>Rule: price ₹999 or less, has an image, title longer than 15 characters, valid category. Everything else waits in the approval queue. Off: every new product waits.</small></span>
             </label>
-            <label>Minimum rating to auto-approve <small>(empty = any)</small>
-              <input name="min_rating" type="number" min={0} max={5} step={0.1} defaultValue={s.autoApprove.minRating ?? ""} />
+          </div>
+        </section>
+
+        <section className="ad-card">
+          <div className="ad-ch">
+            <div className="ad-tile ad-t-blue ad-tile-sm"><ClockIcon size={22} style={{ color: "#fff" }} /></div>
+            <h2>Freshness &amp; price drops</h2>
+            <div className="ad-r ad-mut">{stamp("price_drops")}</div>
+          </div>
+          <div className="ad-form">
+            <label>Hide stale prices after <small>hours since last check (default 72)</small>
+              <input name="stale_hours" type="number" min={12} max={336} defaultValue={s.freshness.staleHours} required />
             </label>
+            <label>Price drop window <small>hours (default 48)</small>
+              <input name="drop_window_hours" type="number" min={6} max={336} defaultValue={s.priceDrops.windowHours} required />
+            </label>
+            <label>Minimum price drop <small>% (default 5)</small>
+              <input name="drop_min_pct" type="number" min={0} max={90} step={0.5} defaultValue={s.priceDrops.minPct} required />
+            </label>
+          </div>
+        </section>
+
+        <section className="ad-card">
+          <div className="ad-ch">
+            <div className="ad-tile ad-t-pu ad-tile-sm"><TagIcon size={22} style={{ color: "#fff" }} /></div>
+            <h2>Delivery charges</h2>
+            <div className="ad-r ad-mut">Estimates shown as &quot;Est. final price&quot; in Compare Prices</div>
+          </div>
+          <div className="ad-form">
+            {refs.stores.map((st) => {
+              const r = delivery.get(st.id);
+              return [
+                <label key={`f${st.id}`}>{st.name} delivery fee <small>₹ below the free limit (blank = unknown)</small>
+                  <input name={`del_fee_${st.slug}`} type="number" min={0} max={999} defaultValue={r?.fee ?? ""} />
+                </label>,
+                <label key={`a${st.id}`}>{st.name} free delivery above <small>₹ order value (blank = never free)</small>
+                  <input name={`del_free_${st.slug}`} type="number" min={0} max={100000} defaultValue={r?.freeAbove ?? ""} />
+                </label>,
+              ];
+            })}
           </div>
         </section>
 
@@ -87,7 +124,7 @@ export default async function AdminSettingsPage(props: { searchParams: Promise<{
 
         <div className="ad-savebar">
           <SubmitButton>Save settings</SubmitButton>
-          <span className="ad-mut">Note: the scraper still reads SCRAPE_MAX_PAGES and AUTO_APPROVE from its environment until it is wired to these values.</span>
+          <span className="ad-mut">The scraper reads these values at the start of every run (environment variables are only a fallback).</span>
         </div>
       </form>
     </AdminShell>

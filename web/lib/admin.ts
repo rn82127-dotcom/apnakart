@@ -271,16 +271,20 @@ export async function getCategoryCounts(): Promise<Map<number, { products: numbe
 export interface AdminSettings {
   refresh: { popular: number; others: number };
   popularCategories: string[];
-  autoApprove: { enabled: boolean; minRating: number | null };
+  autoApprove: { enabled: boolean };
   scrapeLimits: Record<string, number> & { per_run_max_pages: number };
+  freshness: { staleHours: number; verifyAfterHours: number; verifyBatch: number };
+  priceDrops: { windowHours: number; minPct: number };
   updatedAt: Record<string, string>;
 }
 
 export const SETTINGS_DEFAULTS: AdminSettings = {
   refresh: { popular: 60, others: 360 },
   popularCategories: [],
-  autoApprove: { enabled: false, minRating: 4 },
+  autoApprove: { enabled: true },
   scrapeLimits: { flipkart: 3000, shopsy: 1500, jiomart: 1500, snapdeal: 800, per_run_max_pages: 40 },
+  freshness: { staleHours: 72, verifyAfterHours: 48, verifyBatch: 60 },
+  priceDrops: { windowHours: 48, minPct: 5 },
   updatedAt: {},
 };
 
@@ -296,8 +300,28 @@ export async function getSettings(): Promise<AdminSettings> {
   return {
     refresh: { popular: Number(refresh.popular ?? 60), others: Number(refresh.others ?? 360) },
     popularCategories: Array.isArray(v("popular_categories")) ? v("popular_categories") : [],
-    autoApprove: { enabled: !!auto.enabled, minRating: auto.min_rating == null ? null : Number(auto.min_rating) },
+    autoApprove: { enabled: !!auto.enabled },
     scrapeLimits: { ...SETTINGS_DEFAULTS.scrapeLimits, ...(v("scrape_limits") ?? {}) },
+    freshness: {
+      staleHours: Number(v("freshness")?.stale_hours ?? 72),
+      verifyAfterHours: Number(v("freshness")?.verify_after_hours ?? 48),
+      verifyBatch: Number(v("freshness")?.verify_batch ?? 60),
+    },
+    priceDrops: { windowHours: Number(v("price_drops")?.window_hours ?? 48), minPct: Number(v("price_drops")?.min_pct ?? 5) },
     updatedAt: Object.fromEntries((data ?? []).map((r: Row) => [r.key, r.updated_at])),
   };
+}
+
+/* ---------- delivery rules (migration 0010) ---------- */
+
+export interface AdminDeliveryRule { storeId: number; freeAbove: number | null; fee: number | null; updatedAt: string | null }
+export async function getDeliveryRulesAdmin(): Promise<Map<number, AdminDeliveryRule>> {
+  const sb = getServiceClient();
+  const m = new Map<number, AdminDeliveryRule>();
+  if (!sb) return m;
+  const { data, error } = await sb.from("store_delivery_rules").select("store_id, free_above, fee, updated_at");
+  if (error) console.error("[admin] delivery rules", error.message);
+  for (const r of (data ?? []) as Row[])
+    m.set(Number(r.store_id), { storeId: Number(r.store_id), freeAbove: r.free_above == null ? null : Number(r.free_above), fee: r.fee == null ? null : Number(r.fee), updatedAt: r.updated_at ?? null });
+  return m;
 }

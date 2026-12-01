@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 // Load scraper/.env for local runs (CI passes real env vars instead). Never log these values.
 if (existsSync(".env")) process.loadEnvFile(".env");
 
+// Mutable: lib/settings.ts overrides maxPages / autoApprove from the DB settings table at start-up.
 export const config = {
   supabaseUrl: process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "",
   serviceKey: process.env.SUPABASE_SERVICE_ROLE_KEY || "",

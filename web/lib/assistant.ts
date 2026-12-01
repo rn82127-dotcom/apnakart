@@ -195,6 +195,7 @@ function listUrl(ctx: AssistantContext, usedCats: boolean, usedKeywords: boolean
 
 const SORT_WORD: Record<SortKey, string> = {
   mix: "recommended",
+  pop: "most popular first",
   low: "lowest price first",
   disc: "biggest discount first",
   drop: "biggest price drop first",

@@ -7,9 +7,10 @@ import type { ProductCard, StoreSlug } from "./types";
 
 export const PAGE_SIZE = 32; // cards per page: initial render and each "Load more"
 
-export type SortKey = "mix" | "low" | "disc" | "drop" | "rate" | "new";
+export type SortKey = "mix" | "pop" | "low" | "disc" | "drop" | "rate" | "new";
 export const SORTS: [SortKey, string][] = [
   ["mix", "Recommended"],
+  ["pop", "Popular"], // shown only when ListResult.hasPopular (enough 7-day clicks/views)
   ["low", "Lowest price"],
   ["disc", "Highest discount"],
   ["drop", "Biggest drop"],
@@ -44,6 +45,8 @@ export interface ListResult {
   page: number;
   pageSize: number;
   hasMore: boolean;
+  /** True when enough products have a 7-day popularity score to offer the Popular sort. */
+  hasPopular?: boolean;
 }
 
 export const defaultFilters = (o: Partial<ListFilters> = {}): ListFilters => ({

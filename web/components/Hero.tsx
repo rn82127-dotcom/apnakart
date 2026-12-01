@@ -12,7 +12,7 @@ export function Hero({ productCount, dropsToday, featured }: { productCount: num
         <div className="glow" />
         <img src="/img/hero.jpg" alt="Smiling shopper holding shopping bags" />
         <div className="hero-copy">
-          <span className="pill"><span className="live" />Live prices every hour · 4 stores</span>
+          <span className="pill"><span className="live" />Prices updated several times a day · 4 stores</span>
           <h1>Right price, <em>right store,</em> every time</h1>
           <p className="sub">
             Compare prices across Flipkart, Shopsy, JioMart and Snapdeal. See price history, apply coupons and get alerts when prices drop.
