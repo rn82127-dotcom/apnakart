@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BagIcon, FilterIcon, XIcon } from "./icons";
 import { ProductCard } from "./ProductCard";
-import { StoreBadge } from "./StoreBadge";
+import { StoreLogo } from "./StoreLogo";
+import { StarIcon } from "./icons";
 import { inr } from "@/lib/format";
 import { defaultFilters, filtersToParams, PAGE_SIZE, parseFilters, SORTS, type ListFilters, type ListResult, type SortKey } from "@/lib/listing";
 import { BATCHES } from "@/lib/site";
@@ -184,14 +185,15 @@ export function Listing({ initial, categories, batch: initialBatch, tabs = false
       <div className="list">
         <aside className={`side${drawer ? " open" : ""}`} aria-label="Filters">
           <div className="top">
-            <h3>Filters</h3>
+            <h3><FilterIcon size={16} />Filters</h3>
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              <button className="clr" type="button" onClick={clearAll}>Clear all</button>
+              <button className="clr" type="button" onClick={clearAll}>Clear All</button>
               <button className="close" type="button" aria-label="Close filters" onClick={() => setDrawer(false)}><XIcon /></button>
             </div>
           </div>
 
-          <h5>Price</h5>
+          <div className="side-body">
+          <h5>Price Range</h5>
           <input
             type="range"
             className="range"
@@ -203,13 +205,13 @@ export function Listing({ initial, categories, batch: initialBatch, tabs = false
             aria-label="Maximum price"
             style={{ ["--p" as string]: `${pct}%` }}
           />
-          <div className="rv"><span>₹0</span><b>Up to {inr(maxDraft)}</b></div>
+          <div className="rv"><b>₹0 – {inr(maxDraft)}</b></div>
 
           <h5>Store</h5>
           {STORE_LIST.map((s) => (
             <label key={s.slug}>
               <input type="checkbox" checked={f.stores.includes(s.slug)} onChange={() => set({ stores: toggleIn(f.stores, s.slug as StoreSlug) })} />
-              <StoreBadge store={s.slug} className="sbg" size={18} />
+              <StoreLogo store={s.slug} className="sbg" size={18} />
               {s.name}
             </label>
           ))}
@@ -269,30 +271,44 @@ export function Listing({ initial, categories, batch: initialBatch, tabs = false
           )}
 
           <h5>Discount</h5>
-          {[30, 50, 70].map((d) => (
-            <label key={d}>
-              <input type="checkbox" checked={f.disc === d} onChange={(e) => set({ disc: e.target.checked ? d : 0 })} />
-              {d}% or more
-            </label>
-          ))}
+          <div className="fchips" role="group" aria-label="Minimum discount">
+            {[30, 50, 70].map((d) => (
+              <button key={d} type="button" className={f.disc === d ? "on" : undefined} aria-pressed={f.disc === d} onClick={() => set({ disc: f.disc === d ? 0 : d })}>
+                {d}%+
+              </button>
+            ))}
+          </div>
 
           <h5>Rating</h5>
-          {[4, 3].map((r) => (
-            <label key={r}>
-              <input type="checkbox" checked={f.rate === r} onChange={(e) => set({ rate: e.target.checked ? r : 0 })} />
-              {r}★ &amp; above
-            </label>
-          ))}
+          <div className="fchips" role="group" aria-label="Minimum rating">
+            {[4, 3].map((r) => (
+              <button key={r} type="button" className={f.rate === r ? "on" : undefined} aria-pressed={f.rate === r} onClick={() => set({ rate: f.rate === r ? 0 : r })}>
+                <StarIcon size={12} />{r} &amp; above
+              </button>
+            ))}
+          </div>
 
           <h5>Other</h5>
           {!base.dropOnly && (
             <label><input type="checkbox" checked={f.dropOnly} onChange={(e) => set({ dropOnly: e.target.checked })} />Price drop only</label>
           )}
           <label><input type="checkbox" checked={f.coupon} onChange={(e) => set({ coupon: e.target.checked })} />Has coupon</label>
+          <button
+            type="button"
+            className="apply-btn"
+            onClick={() => {
+              if (maxDraft !== f.max) set({ max: maxDraft });
+              setDrawer(false);
+              document.getElementById("listing-grid")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+          >
+            <FilterIcon size={16} />Apply Filters
+          </button>
+          </div>
         </aside>
 
         <div>
-          <div className="grid" aria-busy={loading}>
+          <div className="grid" id="listing-grid" aria-busy={loading}>
             {items.map((p) => (
               <ProductCard key={p.id} p={p} variant={f.dropOnly && p.drop > 0 ? "drop" : "listing"} />
             ))}

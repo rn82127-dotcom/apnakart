@@ -1,55 +1,61 @@
-import { BankIcon, CheckCircleIcon, PercentIcon, PhoneIcon, TicketIcon } from "./icons";
+/* eslint-disable @next/next/no-img-element */
+import { TicketIcon } from "./icons";
 import { CopyCode } from "./CopyCode";
 import { SectionHead } from "./SectionHead";
-import { StoreBadge } from "./StoreBadge";
+import { StoreLogo } from "./StoreLogo";
 import { Carousel } from "./Carousel";
 import { STORE_HOME } from "@/lib/standing-offers";
 import { inr } from "@/lib/format";
 import { STORES } from "@/lib/stores";
+import { bankInfo } from "@/lib/banks";
 import type { Coupon } from "@/lib/types";
-
-const LOOK: Record<Coupon["kind"], { icon: React.ReactNode; bg: string }> = {
-  flat: { icon: <TicketIcon />, bg: "var(--saf)" },
-  bank: { icon: <BankIcon />, bg: "linear-gradient(135deg,#1B1F5E,#2f5bea)" },
-  cashback: { icon: <PhoneIcon />, bg: "var(--pur)" },
-  percent: { icon: <PercentIcon />, bg: "linear-gradient(135deg,#0B5BD3,#38bdf8)" },
-};
 
 export const COUPONS_EMPTY = "No coupons or bank offers right now. Check back soon.";
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
 
 export function CouponCard({ c }: { c: Coupon }) {
-  const look = LOOK[c.kind] ?? LOOK.flat;
+  const bank = c.kind === "bank" || c.bank ? bankInfo(c.bank, c.title) : null;
+  const storeName = STORES[c.store]?.name ?? c.store;
+  const bankNote = c.bank && c.bank.includes("·") ? c.bank.split("·").slice(1).join("·").trim() : null;
   const meta = [
+    `On ${storeName}`,
     c.minOrder > 0 ? `Min order ${inr(c.minOrder)}` : null,
     c.maxDiscount != null ? `Max ${inr(c.maxDiscount)} off` : null,
-    c.bank ? c.bank : null,
+    bankNote,
     c.validUntil ? `Valid till ${fmtDate(c.validUntil)}` : null,
+    c.verified ? "Verified" : null,
   ].filter(Boolean);
   return (
     <div className="cp">
-      <div className="ib" style={{ background: look.bg }}>{look.icon}</div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <h4>{c.title}</h4>
-        <p style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          <StoreBadge store={c.store} className="sbi" size={18} />
-          {STORES[c.store]?.name}
-        </p>
-        <div className="code">
-          {c.code ? (
-            <>Code: {c.code}<CopyCode code={c.code} /></>
+      <div className="cp-top">
+        <div className="cp-logo" style={bank && !bank.logo ? { background: bank.color } : undefined}>
+          {bank ? (
+            bank.logo ? <img src={bank.logo} alt={`${bank.name} logo`} width={40} height={40} loading="lazy" /> : <span className="cp-ini" aria-hidden="true">{bank.initial}</span>
           ) : (
-            <>No code needed</>
+            <StoreLogo store={c.store} size={36} className="cp-slogo" />
           )}
         </div>
-        {meta.length > 0 && <p className="cp-meta">{meta.join(" · ")}</p>}
-        <div className="cp-foot">
-          {c.verified && <span className="ver"><CheckCircleIcon />Verified</span>}
-          <a className="cp-go" href={c.termsUrl ?? STORE_HOME[c.store]} target="_blank" rel="nofollow noopener">
-            {c.termsUrl ? "Offer details" : `Shop on ${STORES[c.store]?.name}`} →
-          </a>
+        <div style={{ minWidth: 0 }}>
+          <h4>{bank ? bank.name : storeName}</h4>
+          <p className="cp-t">{c.title}</p>
         </div>
+      </div>
+      {meta.length > 0 && <p className="cp-meta">{meta.join(" · ")}</p>}
+      <div className="cp-foot">
+        {c.code ? (
+          <>
+            <span className="cp-code">{c.code}</span>
+            <CopyCode code={c.code} label="Copy Code" />
+          </>
+        ) : (
+          <>
+            <span className="cp-code cp-nocode">No code needed</span>
+            <a className="copy-btn" href={c.termsUrl ?? STORE_HOME[c.store]} target="_blank" rel="nofollow noopener">
+              {c.termsUrl ? "Offer details" : "Shop now"}
+            </a>
+          </>
+        )}
       </div>
     </div>
   );
@@ -58,7 +64,7 @@ export function CouponCard({ c }: { c: Coupon }) {
 export function Coupons({ coupons }: { coupons: Coupon[] }) {
   return (
     <section className="sec" id="coupons">
-      <SectionHead icon={<TicketIcon />} bg="var(--navy)" title="Coupons & Bank Offers" more={coupons.length ? { href: "/coupons", label: "View all" } : undefined} />
+      <SectionHead icon={<TicketIcon size={16} />} bg="linear-gradient(135deg,#0E1F5C,#1F4FE0)" title="Coupons & Bank Offers" more={coupons.length ? { href: "/coupons", label: "View All" } : undefined} />
       {coupons.length ? (
         <Carousel trackClass="cp-track" label="Coupons and bank offers">
           {coupons.map((c) => (

@@ -39,8 +39,9 @@ export function PriceHistoryChart({ history }: { history: PricePoint[] }) {
   for (let i = 1; i < prices.length; i++) path += ` H${xs(i)} V${ys(prices[i])}`;
   const lastX = xs(prices.length - 1), lastY = ys(cur);
   const grid = [0, 1, 2, 3].map((k) => Math.round(bot + ((top - bot) * (k + 0.5)) / 4));
-  const ticks = [0, 1, 2, 3, 4, 5, 6].map((k) => Math.round((k * (data.length - 1)) / 6));
-  const verdict = cur <= lo ? "Lowest price in this period · Good time to buy →" : cur <= avg ? "Below average · Fair time to buy" : "Above average · Consider an alert";
+  const ticks = [0, data.length - 1];
+  // Hint tile only when it is true: today's price is the lowest of the period.
+  const verdict = cur <= lo ? "Lowest price in this time today - Good time to buy!" : null;
 
   return (
     <div className="pd-card">
@@ -57,11 +58,11 @@ export function PriceHistoryChart({ history }: { history: PricePoint[] }) {
           ))}
         </div>
       </div>
-      <div className="pd-sc">
+      <div className={`pd-sc${verdict ? "" : " pd-sc3"}`}>
         <div className="pd-lo">Lowest<b>{inr(lo)}</b></div>
         <div className="pd-hi">Highest<b>{inr(hi)}</b></div>
         <div>Average<b>{inr(avg)}</b></div>
-        <div className="pd-dr">{verdict}</div>
+        {verdict && <div className="pd-dr">{verdict}</div>}
       </div>
       <div className="pd-chart" role="img" aria-label={`Price over the last ${range} days, from ${inr(prices[0])} to ${inr(cur)}`}>
         <svg viewBox={`0 0 ${W} ${H}`}>
@@ -78,15 +79,15 @@ export function PriceHistoryChart({ history }: { history: PricePoint[] }) {
             </g>
           ))}
           {ticks.map((i, k) => (
-            <text key={k} x={xs(i)} y={H - 6} textAnchor={k === 0 ? "start" : k === 6 ? "end" : "middle"}>
+            <text key={k} x={xs(i)} y={H - 6} textAnchor={k === 0 ? "start" : "end"}>
               {label(data[i].date)}
             </text>
           ))}
           <path d={`${path} L${lastX},${T + ph} L${L},${T + ph}Z`} fill={`url(#${gid})`} />
           <path d={path} fill="none" stroke="#5B2EE6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
           <g transform={`translate(${lastX - 60},${Math.max(0, lastY - 44)})`}>
-            <rect width="54" height="28" rx="9" fill="#1B1F5E" />
-            <path d="M40 28l6 6 2-6z" fill="#1B1F5E" />
+            <rect width="54" height="28" rx="9" fill="#5B2EE6" />
+            <path d="M40 28l6 6 2-6z" fill="#5B2EE6" />
             <text x="27" y="19" textAnchor="middle" style={{ fill: "#fff", font: "700 13px var(--font-poppins)" }}>{inr(cur)}</text>
           </g>
           <circle cx={lastX} cy={lastY} r="6" fill="#E5303B" stroke="#fff" strokeWidth="2.5" />

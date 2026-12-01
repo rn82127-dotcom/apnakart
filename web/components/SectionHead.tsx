@@ -8,12 +8,12 @@ export function SectionHead({ icon, title, bg, more, children }: { icon: React.R
         <span className="ic" style={bg ? { background: bg } : undefined}>{icon}</span>
         {title}
       </h2>
+      {children}
       {more && (
         <Link className="more" href={more.href}>
-          {more.label} <ArrowIcon />
+          {more.label} <ArrowIcon size={14} />
         </Link>
       )}
-      {children}
     </div>
   );
 }

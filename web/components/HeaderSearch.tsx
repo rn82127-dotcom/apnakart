@@ -1,8 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { MicIcon, SparkIcon } from "./icons";
-import { toast } from "./Toast";
+import { SearchIcon, SparkIcon } from "./icons";
 import { openAssistant } from "./Assistant";
 
 export function HeaderSearch() {
@@ -21,12 +20,10 @@ export function HeaderSearch() {
         else router.push(`/under-999?q=${encodeURIComponent(v)}#listing`);
       }}
     >
-      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products or paste a product link" aria-label="Search" />
-      <button className="mic" type="button" aria-label="Voice search" onClick={() => toast("Voice search is coming soon")}>
-        <MicIcon />
-      </button>
+      <button className="s-go" type="submit" aria-label="Search"><SearchIcon size={17} /></button>
+      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search for products..." aria-label="Search products" />
       <button className="ai-btn" type="button" onClick={() => openAssistant(q.trim() && !/^https?:/i.test(q.trim()) ? q.trim() : undefined)}>
-        <SparkIcon />
+        <SparkIcon size={15} />
         <span>Ask AI</span>
       </button>
     </form>

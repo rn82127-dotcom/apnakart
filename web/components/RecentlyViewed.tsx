@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ClockIcon } from "./icons";
-import { StoreBadge } from "./StoreBadge";
+import { Carousel } from "./Carousel";
 import { inr } from "@/lib/format";
 import type { StoreSlug } from "@/lib/types";
 
@@ -63,27 +63,24 @@ export function RecentlyViewed({ exclude, variant = "home" }: { exclude?: string
   }
 
   return (
-    <div className="sec" style={{ marginTop: 34 }}>
+    <section className="sec rv-sec" aria-labelledby="rv-h">
       <div className="sh">
-        <h2 style={{ fontSize: 18 }}>
-          <span className="ic" style={{ background: "var(--pur)" }}><ClockIcon /></span>Recently Viewed
+        <h2 id="rv-h">
+          <span className="ic" style={{ background: "linear-gradient(135deg,#6D3BF5,#9B5CFF)" }}><ClockIcon size={16} /></span>Recently Viewed
         </h2>
       </div>
       {items.length ? (
-        <div className="rv-strip">
+        <Carousel trackClass="rv-strip" label="Recently viewed products">
           {items.map((p) => (
-            <Link className="rvi" key={p.slug} href={`/product/${p.slug}`}>
-              <img src={p.image} alt="" loading="lazy" />
-              <div>
-                <p>{p.title}</p>
-                <b>{inr(p.price)}</b> <StoreBadge store={p.store} className="sbi" size={18} />
-              </div>
+            <Link className="rvi" key={p.slug} href={`/product/${p.slug}`} title={`${p.title} · ${inr(p.price)}`}>
+              <img src={p.image} alt={p.title} loading="lazy" />
+              <span className="rvi-p">{inr(p.price)}</span>
             </Link>
           ))}
-        </div>
+        </Carousel>
       ) : (
         <p className="rv-empty">Products you open will show up here.</p>
       )}
-    </div>
+    </section>
   );
 }

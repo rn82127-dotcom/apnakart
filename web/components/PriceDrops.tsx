@@ -11,10 +11,10 @@ export function PriceDrops({ items, mode }: { items: P[]; mode: "drops" | "disco
   return (
     <section className="sec" id="drops">
       <SectionHead
-        icon={drops ? <TrendIcon /> : <PercentIcon />}
-        bg="linear-gradient(135deg,#14a44d,#3ccf7a)"
+        icon={drops ? <TrendIcon size={16} /> : <PercentIcon size={16} />}
+        bg="linear-gradient(135deg,#12A150,#2FD06B)"
         title={drops ? "Today's Price Drops" : "Biggest discounts today"}
-        more={{ href: "/price-drops", label: "View all" }}
+        more={{ href: "/price-drops", label: "View All" }}
       />
       <Carousel trackClass="hrow" label={drops ? "Today's price drops" : "Biggest discounts today"}>
         {items.map((p) => (

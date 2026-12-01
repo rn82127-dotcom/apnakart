@@ -122,3 +122,12 @@ export const MenuIcon = make(
 );
 export const ChevronLeftIcon = make("ChevronLeftIcon", <path d="M15 5l-7 7 7 7" />);
 export const SendIcon = make("SendIcon", <path d="M4 12 20 4l-6 16-3-7z" />);
+export const UserIcon = make("UserIcon", <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>);
+export const ChevronDownIcon = make("ChevronDownIcon", <path d="M6 9l6 6 6-6" />);
+export const YouTubeIcon = make("YouTubeIcon", <><rect x="2.5" y="5.5" width="19" height="13" rx="4" /><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" /></>);
+export const XLogoIcon = make("XLogoIcon", <path d="M4 4l16 16M20 4 4 20" />);
+export const HeartFillIcon = ({ size = 12, className }: IconProps) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={className}>
+    <path fill="#ef2b3c" d="M12 21s-7.5-4.6-9.6-9.4A5.2 5.2 0 0 1 12 6.7a5.2 5.2 0 0 1 9.6 4.9C19.5 16.4 12 21 12 21z" />
+  </svg>
+);

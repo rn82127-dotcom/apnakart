@@ -21,9 +21,9 @@ export function NewsletterForm() {
         });
       }}
     >
-      <input type="email" name="email" required placeholder="Enter your email" aria-label="Email" />
+      <input type="email" name="email" required placeholder="Enter your email address" aria-label="Email" />
       <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: -9999, width: 1, height: 1, opacity: 0 }} />
-      <button className="btn-saf" disabled={pending}>Subscribe</button>
+      <button className="nl-btn" disabled={pending}>Subscribe</button>
     </form>
   );
 }

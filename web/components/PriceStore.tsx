@@ -8,18 +8,16 @@ import type { BatchCount } from "@/lib/types";
 export function PriceStore({ counts }: { counts: BatchCount[] }) {
   return (
     <section className="sec" id="store">
-      <SectionHead icon={<TagIcon />} title="Price Store" more={{ href: "/under-999", label: "View all" }} />
+      <SectionHead icon={<TagIcon size={16} />} bg="linear-gradient(135deg,#FF8A00,#FF5A1F)" title="Price Store" more={{ href: "/under-999", label: "View All" }} />
       <div className="row ps">
         {BATCHES.map((v) => {
           const s = BATCH_STYLE[v];
           const n = counts.find((c) => c.limit === v)?.count ?? 0;
           return (
-            <Link key={v} href={`/under-${v}`} className="pcard" style={{ background: s.gradient, backgroundColor: s.solid }}>
+            <Link key={v} href={`/under-${v}`} className="pcard" style={{ background: s.gradient, backgroundColor: s.solid }} aria-label={`Under ₹${v}: ${n.toLocaleString("en-IN")} products`}>
               <small>Under</small>
               <b>₹{v}</b>
-              <div className="cnt">{n.toLocaleString("en-IN")} products</div>
-              <span className="go">Shop Now <ArrowIcon /></span>
-              <span className="url">/under-{v}</span>
+              <span className="go">Shop Now <ArrowIcon size={14} /></span>
               <img src={s.image} alt="" loading="lazy" />
             </Link>
           );

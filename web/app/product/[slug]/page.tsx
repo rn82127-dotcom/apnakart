@@ -3,8 +3,9 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import "@/styles/product.css";
 import { SiteShell } from "@/components/SiteShell";
-import { StoreBadge } from "@/components/StoreBadge";
-import { ArrowIcon, BellIcon, CheckIcon, CrownIcon, HomeIcon, TagIcon } from "@/components/icons";
+import { StoreLogo } from "@/components/StoreLogo";
+import { ArrowIcon, BellIcon, CheckIcon, CrownIcon, HomeIcon, PercentIcon, StarIcon, TagIcon } from "@/components/icons";
+import { bankInfo } from "@/lib/banks";
 import { Gallery } from "@/components/product/Gallery";
 import { ColourPicker } from "@/components/product/ColourPicker";
 import { PriceHistoryChart } from "@/components/product/PriceHistoryChart";
@@ -60,6 +61,10 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
   const off = pctOff(bestPrice, card.mrp);
   const url = `${SITE_URL}/product/${card.slug}`;
   const specs = buildKeySpecs(card, d.specs, offers, d.history).slice(0, 12);
+  // "Best Deal!" only when today's price is the lowest seen in the history window, or the discount is strong.
+  const histLow = d.history.length ? Math.min(...d.history.map((h) => h.price)) : null;
+  const bestDeal = (histLow != null && d.history.length >= 2 && bestPrice <= histLow) || off >= 50;
+  const crumbTitle = card.title.length > 40 ? card.title.slice(0, 38).trimEnd() + "…" : card.title;
   const storeOffers = [...d.coupons.filter((c) => c.store === bestStore), ...getStandingOffers(bestStore)];
 
   const jsonLd = {
@@ -95,23 +100,27 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
               <><Link href={`/category/${card.rootCategorySlug}`}>{card.rootCategoryName}</Link><span>›</span></>
             )}
             <Link href={`/category/${card.categorySlug}`}>{card.categoryName}</Link><span>›</span>
-            <span>{card.brand ?? card.title.slice(0, 30)}</span>
+            <span title={card.title}>{crumbTitle}</span>
           </nav>
 
           <div className="pd-grid">
-            <div className="pd-col">
+            <div className="pd-col pd-col-l">
               <Gallery id={card.id} images={d.images} title={card.title} off={off} />
               <ColourPicker colours={d.colours} />
-              <PriceHistoryChart history={d.history} />
+              <div className="pd-o-hist"><PriceHistoryChart history={d.history} /></div>
             </div>
 
-            <div className="pd-col">
+            <div className="pd-col pd-col-r">
               <div className="pd-card pd-top">
-                {off >= 30 && <div className="pd-sticker">Best<br />Deal!</div>}
+                {bestDeal && <div className="pd-sticker">Best<br />Deal!</div>}
                 <h1>{card.title}</h1>
                 <div className="pd-rate">
-                  <span className="pd-star">{card.rating.toFixed(1)} ★</span>
-                  {compact(card.ratingCount)} ratings · {offers.length} {offers.length === 1 ? "store" : "stores"}
+                  {card.ratingCount > 0 ? (
+                    <><span className="pd-star">{card.rating.toFixed(1)}<StarIcon size={12} /></span>{compact(card.ratingCount)} ratings</>
+                  ) : (
+                    <span className="pd-new">New listing</span>
+                  )}
+                  <span aria-hidden="true">|</span> {offers.length} {offers.length === 1 ? "store" : "stores"}
                 </div>
                 <div className="pd-price">
                   <b>{inr(bestPrice)}</b>
@@ -122,7 +131,7 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
                   <div className="pd-box pd-pe">
                     <i><TagIcon style={{ color: "#FF7A1A" }} /></i>
                     {eff.coupon ? (
-                      <div>Effective price after coupon<br /><b>{inr(eff.price)}</b>{eff.coupon.code && <> with code <b style={{ fontSize: 13 }}>{eff.coupon.code}</b></>}</div>
+                      <div>Effective price<br /><b>{inr(eff.price)}</b> {eff.coupon.code ? <>with code <b className="pd-code">{eff.coupon.code}</b></> : "after coupon"}</div>
                     ) : (
                       <div>Effective price<br /><b>{inr(bestPrice)}</b> no coupon applies</div>
                     )}
@@ -142,13 +151,13 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
                 </div>
               </div>
 
-              <div className="pd-card" id="compare">
+              <div className="pd-card pd-o-cmp" id="compare">
                 <div className="pd-ch"><h2>Compare Prices</h2><small>{offers.length} {offers.length === 1 ? "store" : "stores"} · sorted by price</small></div>
                 {offers.map((o) => {
                   const oOff = pctOff(o.price, o.mrp);
                   return (
                     <div key={o.id} className={`pd-st${o.id === best?.id ? " pd-best" : ""}`}>
-                      <StoreBadge store={o.store} className="pd-badge" size={40} />
+                      <span className="pd-slogo"><StoreLogo store={o.store} size={36} className="pd-badge" /></span>
                       <div>
                         <h3>{STORES[o.store]?.name ?? o.store}{o.id === best?.id && <span className="pd-tag">BEST PRICE</span>}</h3>
                         <p>{!o.inStock ? <span className="pd-out">Out of stock</span> : o.stale ? <span className="pd-out">Price may have changed</span> : "In stock"}</p>
@@ -167,26 +176,34 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
                 })}
               </div>
 
-              <AlertCard productId={card.id} price={bestPrice} effective={eff.price} />
+              <div className="pd-o-alert"><AlertCard productId={card.id} price={bestPrice} effective={eff.price} /></div>
 
               {storeOffers.length > 0 && (
-                <div className="pd-card" id="offers">
+                <div className="pd-card pd-o-offers" id="offers">
                   <div className="pd-ch"><h2>Coupons &amp; Bank Offers on {STORES[bestStore].name}</h2><Link className="pd-lnk" href="/coupons">All offers →</Link></div>
-                  {storeOffers.slice(0, 6).map((c) => (
+                  {storeOffers.slice(0, 6).map((c) => {
+                    const bk = c.kind === "bank" || c.bank ? bankInfo(c.bank, c.title) : null;
+                    return (
                     <div className="pd-offer" key={c.id}>
-                      <i><TagIcon size={16} /></i>
+                      {bk?.logo ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <i className="pd-bank"><img src={bk.logo} alt={`${bk.name} logo`} width={22} height={22} loading="lazy" /></i>
+                      ) : (
+                        <i><PercentIcon size={16} /></i>
+                      )}
                       <div>
                         <b>{c.title}</b>
                         <small>{[c.code ? `Code ${c.code}` : "No code needed", c.minOrder > 0 ? `min order ${inr(c.minOrder)}` : null, c.bank].filter(Boolean).join(" · ")}</small>
                       </div>
                       <a href={c.termsUrl ?? STORE_HOME[c.store]} target="_blank" rel="nofollow noopener">Details</a>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
 
               {specs.length > 0 && (
-                <div className="pd-card">
+                <div className="pd-card pd-o-specs">
                   <div className="pd-ch"><h2>Key Specs</h2></div>
                   {specs.map(([k, v]) => (
                     <div className="pd-spec" key={k}>
@@ -196,13 +213,19 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
                 </div>
               )}
 
-              <ShareButtons url={url} text={`${card.title} at ${inr(bestPrice)} on ApnaKart`} />
+              <div className="pd-o-share"><ShareButtons url={url} text={`${card.title} at ${inr(bestPrice)} on ApnaKart`} /></div>
             </div>
           </div>
 
           <SimilarProducts items={similar} under={under} slug={card.slug} />
           <RecentlyViewed exclude={card.slug} variant="pdp" />
         </div>
+        {best && (
+          <div className="pd-mbar" role="region" aria-label="Buy">
+            <div><b>{inr(bestPrice)}</b>{card.mrp > bestPrice && <s>{inr(card.mrp)}</s>}<small>on {STORES[bestStore].name}</small></div>
+            <a href={`/go/${best.id}`} rel="nofollow sponsored noopener" target="_blank">Buy on {STORES[bestStore].name} <ArrowIcon size={16} /></a>
+          </div>
+        )}
       </div>
     </SiteShell>
   );

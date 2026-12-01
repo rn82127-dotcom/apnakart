@@ -1,13 +1,14 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useState, useTransition } from "react";
-import { BoxIcon } from "../icons";
+import { BellIcon, BoxIcon } from "../icons";
 import { toast } from "../Toast";
 import { inr } from "@/lib/format";
 import { createAlert } from "@/app/product/[slug]/actions";
 
 type Channel = "push" | "whatsapp" | "email";
-const CH: [Channel, string][] = [["push", "Notification"], ["whatsapp", "WhatsApp"], ["email", "Email"]];
+/** Only email sends today. Notification and WhatsApp are not built yet, so they are shown disabled. */
+const CH: [Channel, string, boolean][] = [["push", "Notification", false], ["whatsapp", "WhatsApp", false], ["email", "Email", true]];
 
 export function AlertCard({ productId, price, effective }: { productId: string; price: number; effective: number }) {
   // Every suggestion is below today's price, so a new alert never fires straight away.
@@ -15,7 +16,7 @@ export function AlertCard({ productId, price, effective }: { productId: string; 
   const suggestions = Array.from(new Set([effective < price ? effective : below(0.95), below(0.9), below(0.8)])).filter((v) => v > 0 && v < price);
   const [target, setTarget] = useState<number | "custom">(suggestions[1] ?? suggestions[0] ?? "custom");
   const [custom, setCustom] = useState("");
-  const [channels, setChannels] = useState<Channel[]>(["push", "email"]);
+  const channels: Channel[] = ["email"];
   const [email, setEmail] = useState("");
   const [bis, setBis] = useState(true);
   const [hp, setHp] = useState("");
@@ -27,7 +28,7 @@ export function AlertCard({ productId, price, effective }: { productId: string; 
     if (!value || value <= 0) return toast("Enter a target price");
     if (!/^\S+@\S+\.\S+$/.test(email)) return toast("Enter your email. Alerts start by email.");
     start(async () => {
-      // Email sends today; Notification and WhatsApp are saved as preferences for later.
+      // Email is the only channel that sends today.
       const res = await createAlert({ productId, targetPrice: value, channels, email: email || null, backInStock: bis, website: hp });
       if (!res.ok) return toast(res.error ?? "Could not save alert");
       setDone(true);
@@ -59,10 +60,11 @@ export function AlertCard({ productId, price, effective }: { productId: string; 
         <input className="pd-input" type="number" min={1} max={999} placeholder="Target price in ₹" value={custom} onChange={(e) => setCustom(e.target.value)} aria-label="Custom target price" />
       )}
       <div className="pd-ck">
-        {CH.map(([k, l]) => (
-          <label key={k}>
-            <input type="checkbox" checked={channels.includes(k)} onChange={() => setChannels((c) => (c.includes(k) ? c.filter((x) => x !== k) : [...c, k]))} />
+        {CH.map(([k, l, live]) => (
+          <label key={k} className={live ? undefined : "pd-soon"}>
+            <input type="checkbox" checked={live} disabled readOnly aria-describedby={live ? undefined : `soon-${k}`} />
             {l}
+            {live ? null : <small id={`soon-${k}`}>Soon</small>}
           </label>
         ))}
       </div>
@@ -73,7 +75,7 @@ export function AlertCard({ productId, price, effective }: { productId: string; 
         <button type="button" className={`pd-sw2${bis ? " pd-on" : ""}`} role="switch" aria-checked={bis} aria-label="Back-in-stock alert" onClick={() => setBis((v) => !v)} />
       </div>
       <button type="button" className="pd-bigb pd-buy" style={{ width: "100%", marginTop: 14, position: "relative" }} disabled={pending} onClick={submit}>
-        {pending ? "Saving…" : done ? "Alert set ✓" : "Set Alert"}
+        <BellIcon size={17} />{pending ? "Saving…" : done ? "Alert set ✓" : "Set Alert"}
       </button>
     </div>
   );

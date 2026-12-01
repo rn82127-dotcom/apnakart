@@ -5,8 +5,8 @@ export const BATCHES = [199, 299, 499, 999] as const;
 export type Batch = (typeof BATCHES)[number];
 
 export const BATCH_STYLE: Record<Batch, { gradient: string; solid: string; image: string }> = {
-  199: { gradient: "linear-gradient(135deg,#FF7A1A,#ec2f4b)", solid: "#b8350f", image: "/img/p-white-earbuds.jpg" },
-  299: { gradient: "linear-gradient(135deg,#5B2EE6,#8B3DFF)", solid: "#4a22c4", image: "/img/p-polo.jpg" },
-  499: { gradient: "linear-gradient(135deg,#0d9488,#22c55e)", solid: "#0b6e5f", image: "/img/cat-smartwatches.jpg" },
-  999: { gradient: "linear-gradient(135deg,#1B1F5E,#2f5bea)", solid: "#1B1F5E", image: "/img/p-gaming-tws.jpg" },
+  199: { gradient: "linear-gradient(135deg,#FF8A00,#FF4D1C)", solid: "#E8590C", image: "/img/ps-earbuds.webp" },
+  299: { gradient: "linear-gradient(135deg,#8E2DE2,#C039E8)", solid: "#7B2CD9", image: "/img/ps-hairdryer.webp" },
+  499: { gradient: "linear-gradient(135deg,#0FAF4B,#3DDC6E)", solid: "#0E9A43", image: "/img/ps-smartwatch.webp" },
+  999: { gradient: "linear-gradient(135deg,#1F4FE0,#3B82F6)", solid: "#1F4FE0", image: "/img/ps-sneakers.webp" },
 };
