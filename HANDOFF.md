@@ -141,3 +141,16 @@ BuyHatke-style price comparison + deals site. Only products up to ₹999. No Mee
 - GitHub: full code on github.com/sanjeeb777/apnakart main. Actions secrets set: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SCRAPE_SECRET, SNAPDEAL/SHOPSY/JIOMART_PROXY_URL (https://apanakart.vercel.app/api/scrape/<store>), AUTO_APPROVE=1. TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID NOT set yet (owner must add them: repo Settings -> Secrets and variables -> Actions).
 - Manual test run 1 Dec: flipkart, snapdeal, shopsy, jiomart OK. The hourly schedule now refreshes prices; the old Hark scheduled refresh is no longer needed.
 - Deploy: `cd web && npx vercel deploy --prod` (project apnakart, team rohit-projects1).
+
+## 2026-12-01: moved to new accounts, two-database layout
+- GitHub: github.com/rn82127-dotcom/apnakart (public). Old repo sanjeeb777/apnakart workflows are disabled.
+- Supabase (new org "ApnaKart", ap-south-1):
+  - DB1 `tpkbkrygykzzvckincyn` (apnakart_latest): products, offers, matching, categories, coupons, settings, admin. Site + scraper use only this one.
+  - DB2 `nulczaipxikebwfrzevy` (apnakart_history): price_history, clicks, product_views. Schema: supabase/cold/0001_cold.sql.
+  - DB1 sees DB2 tables as postgres_fdw foreign tables with the same names (migration 0011). Foreign tables have no id column (DB2 fills ids).
+  - Price drops come from offers.prev_price / price_changed_at. Price changes go to price_history_queue and pg_cron moves them to DB2 every 5 min.
+  - Price-history compaction and the 30-day view prune run as pg_cron jobs inside DB2.
+  - If the DB2 password is reset, update DB1: `alter user mapping for public server cold_db options (set password '...')`.
+- Capacity: DB1 is ~222 MB for 68.5k products (~2.8 KB each incl. indexes + product_cards_mv). The free 500 MB limit fits roughly 1.5 lakh products. 2 lakh needs Supabase Pro (8 GB) or a slimmer product_cards_mv.
+- Vercel env (same project, same URL) now points at DB1. GitHub Actions secrets set on the new repo (no Telegram, no SUPABASE_DB_URL/BACKUP_PASSPHRASE yet).
+- New Supabase projects do not grant public tables to anon/authenticated by default; migration grants were added by hand (see 0012_grants.sql).
