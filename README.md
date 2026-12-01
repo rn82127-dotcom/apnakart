@@ -3,10 +3,11 @@
 Price comparison and deals for products **up to ₹999** across Flipkart, Shopsy, JioMart and Snapdeal.
 
 ```
-web/        Next.js 14 site + admin (App Router, TypeScript, Tailwind)
-supabase/   SQL migrations (schema, RLS, seed)
-scraper/    Node/TypeScript scraper (tsx), run hourly by GitHub Actions
-.github/    workflows/scrape.yml
+web/        Next.js 16 site + admin (App Router, React 19, TypeScript)
+supabase/   migrations/ 0001–0014 for DB1 (hot: products, offers, settings...), cold/0001_cold.sql for DB2
+            (price_history, clicks, product_views; DB1 reads them via postgres_fdw)
+scraper/    Node/TypeScript scraper (tsx), run by GitHub Actions; also the alert worker (src/alerts.ts)
+.github/    workflows/ scrape.yml (hourly), alerts.yml (every 30 min), backup.yml (daily, encrypted)
 ```
 
 ## Run locally
@@ -28,7 +29,8 @@ With no Supabase env the site renders from `web/lib/mock.ts`, and `/admin` opens
    supabase link --project-ref <ref>
    supabase db push
    ```
-   or paste `supabase/migrations/0001_init.sql` into the SQL editor.
+   or run every file in `supabase/migrations/` in order (0001 → 0014) in the SQL editor.
+   The cold DB (second project) gets `supabase/cold/0001_cold.sql`; then set the fdw server/user mapping in 0011.
 3. Create the admin user under Authentication → Users (email + password) and add that email to `ADMIN_EMAILS`.
 
 ## Environment variables
@@ -46,6 +48,10 @@ With no Supabase env the site renders from `web/lib/mock.ts`, and `/admin` opens
 | `SCRAPE_SECRET` | web, scraper | Shared secret for the `/api/scrape/*` proxy routes (header `x-scrape-secret`). Unset = routes disabled |
 | `SNAPDEAL_PROXY_URL`, `SHOPSY_PROXY_URL`, `JIOMART_PROXY_URL` | scraper | `https://<domain>/api/scrape/<store>`; fetch these stores from Vercel bom1 (India) |
 | `AUTO_APPROVE` | scraper | `1` = publish new products immediately instead of the admin queue |
+| `BREVO_API_KEY` or `RESEND_API_KEY` | web, alerts worker | Email alerts. `EMAIL_PROVIDER` (brevo/resend) optional |
+| `EMAIL_FROM` | web, alerts worker | Verified sender, e.g. `ApnaKart <alerts@yourdomain.in>` |
+| `CUELINKS_CID` | web | Fallback only; the per-store affiliate setup is in Admin → Settings |
+| `SUPABASE_DB_URL`, `SUPABASE_COLD_DB_URL`, `BACKUP_PASSPHRASE` | backup workflow | Session pooler strings (port 5432) for DB1 and DB2 |
 
 ## Deploy to Vercel
 

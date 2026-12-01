@@ -59,3 +59,6 @@ do $$ begin
   perform cron.unschedule('prune-product-views') where exists (select 1 from cron.job where jobname = 'prune-product-views');
   perform cron.schedule('prune-product-views', '45 21 * * *', $c$delete from public.product_views where created_at < now() - interval '30 days'$c$);
 end $$;
+
+-- Click logs: kept 12 months (privacy policy), then deleted. Added 2026-12-01.
+select cron.schedule('prune-clicks', '15 22 2 * *', $$delete from public.clicks where created_at < now() - interval '12 months'$$);

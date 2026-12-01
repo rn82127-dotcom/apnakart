@@ -154,3 +154,22 @@ BuyHatke-style price comparison + deals site. Only products up to ₹999. No Mee
 - Capacity: DB1 is ~222 MB for 68.5k products (~2.8 KB each incl. indexes + product_cards_mv). The free 500 MB limit fits roughly 1.5 lakh products. 2 lakh needs Supabase Pro (8 GB) or a slimmer product_cards_mv.
 - Vercel env (same project, same URL) now points at DB1. GitHub Actions secrets set on the new repo (no Telegram, no SUPABASE_DB_URL/BACKUP_PASSPHRASE yet).
 - New Supabase projects do not grant public tables to anon/authenticated by default; migration grants were added by hand (see 0012_grants.sql).
+
+## Review fixes (2026-12-01, migration 0014)
+- service_role EXECUTE grant on all public functions (rate limiter and alert queue were failing on the new project).
+- price_history: anon/authenticated SELECT revoked; PDP reads it with the service client.
+- compute_popularity: 1 point per IP per hour (user_agent removed from DISTINCT; bots filtered first).
+- alerts_queue_due: back-in-stock only after every offer said in_stock=false (stale is not out of stock).
+- Alert target must be below today's price (server check); suggestions are all below price.
+- products.title_locked: admin title edits are not overwritten by the scraper.
+- verify.ts only checks flipkart/shopsy/snapdeal/croma.
+- Admin settings now used by the scraper: popular categories and per-store item caps.
+- Crawl slices: round-robin counter in refresh_state (any refresh interval covers all 6 slices).
+- Tests: harness loads migrations < 0007 only (12/12 pass).
+- Backup: separate encrypted dump of DB2 (secret SUPABASE_COLD_DB_URL).
+- DB2 cron prune-clicks (12 months, privacy policy).
+- Sitemap: 40k products per file, /sitemap-2.xml and /sitemap-3.xml, legal pages added; robots lists all.
+- Admin login no longer reveals whether an email is the admin.
+- /api/assistant uses the DB rate limiter.
+- keepalive.yml re-enables scheduled workflows every 2 weeks (60-day inactivity rule).
+- README updated, .env.example files added.

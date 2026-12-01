@@ -667,7 +667,7 @@ export async function getProductDetail(slug: string): Promise<ProductDetail | nu
     if (r && r.fee != null) o.deliveryFee = r.freeAbove != null && o.price >= r.freeAbove ? 0 : r.fee;
   }
   const { data: hist } = offers.length
-    ? await sb
+    ? await (getServiceReadClient() ?? sb) // price_history is not readable by anon (migration 0014)
         .from("price_history")
         .select("offer_id, price, recorded_at")
         .in("offer_id", offers.map((o) => o.id))
@@ -717,18 +717,19 @@ export async function getSimilar(card: ProductCard, limit = 24, under = similarC
   return out;
 }
 
-export async function getAllProductSlugs(max = 50000): Promise<{ slug: string; updatedAt?: string }[]> {
+export async function getAllProductSlugs(max = 50000, start = 0): Promise<{ slug: string; updatedAt?: string }[]> {
   const sb = getPublicClient();
   if (!sb) return MOCK_PRODUCTS.map((p) => ({ slug: p.slug }));
   const out: { slug: string; updatedAt?: string }[] = [];
   const chunk = 1000; // PostgREST caps responses at 1000 rows
-  for (let from = 0; from < max; from += chunk) {
+  const end = start + max;
+  for (let from = start; from < end; from += chunk) {
     const { data, error } = await sb
       .from("products")
       .select("slug, updated_at")
       .eq("status", "approved")
       .order("id")
-      .range(from, Math.min(from + chunk, max) - 1);
+      .range(from, Math.min(from + chunk, end) - 1);
     logErr("slugs", error);
     const rows = data ?? [];
     out.push(...rows.map((r) => ({ slug: r.slug, updatedAt: r.updated_at })));

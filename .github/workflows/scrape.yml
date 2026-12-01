@@ -1,8 +1,8 @@
 name: Scrape prices
 
-# Hourly rotating crawl. Leaf categories (from the DB) are split into 6 slices; hour H crawls slice H % 6 on
-# every store, so each store × category is refreshed about every 6 hours. Popular leaves (src/lib/categories.ts
-# POPULAR_LEAVES) also get a shallow 5-page refresh every other hour.
+# Hourly rotating crawl. Leaf categories (from the DB) are split into 6 slices; each due run takes the next slice
+# (round-robin counter in settings.refresh_state), so each store × category is refreshed once per "others" interval
+# (admin → Settings). Popular categories (admin → Settings, fallback POPULAR_LEAVES) get a shallow 5-page refresh.
 on:
   schedule:
     - cron: "15 * * * *" # hourly, at :15 UTC
@@ -76,8 +76,6 @@ jobs:
           # Myntra blocks datacenter IPs: skip it until a residential proxy (MYNTRA_PROXY_URL secret) is set.
           if [ "$MATRIX_STORE" = "myntra" ] && [ -z "${MYNTRA_PROXY_URL:-}" ]; then run=false; fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
-          hour=$(date -u +%H); hour=$((10#$hour))
-          echo "slice=$((hour % 6))/6" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v5
         if: steps.gate.outputs.run == 'true'
@@ -109,12 +107,13 @@ jobs:
         if: steps.gate.outputs.run == 'true' && github.event.inputs.category == ''
         run: |
           npx tsx src/gate.ts others "$MATRIX_STORE" 6 | sed 's/^run=/others=/' >> "$GITHUB_OUTPUT"
+          # slice=k/6 comes from a round-robin counter (refresh_state), so any refresh interval covers all 6 slices.
           npx tsx src/gate.ts popular "$MATRIX_STORE" | sed 's/^run=/popular=/' >> "$GITHUB_OUTPUT"
 
-      - name: Crawl ${{ matrix.store }} slice ${{ steps.gate.outputs.slice }}
+      - name: Crawl ${{ matrix.store }} slice ${{ steps.due.outputs.slice }}
         if: steps.gate.outputs.run == 'true' && github.event.inputs.category == '' && steps.due.outputs.others == 'true'
         env:
-          SLICE: ${{ steps.gate.outputs.slice }}
+          SLICE: ${{ steps.due.outputs.slice }}
         run: npx tsx src/index.ts --store "$MATRIX_STORE" --slice "$SLICE"
 
       - name: Refresh popular categories (5 pages)

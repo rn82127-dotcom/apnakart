@@ -64,9 +64,11 @@ export async function updateProduct(fd: FormData) {
   if (cat && !/^\d+$/.test(cat)) done(fd, { error: "Pick a category." });
 
   const row = { title, brand: brand || null, image_url: image || null, status, category_id: cat ? Number(cat) : null };
-  const { data: before } = await sb.from("products").select("images").eq("id", id).maybeSingle();
+  const { data: before } = await sb.from("products").select("images, title").eq("id", id).maybeSingle();
   const images: string[] = before?.images ?? [];
-  const patch = image && !images.includes(image) ? { ...row, images: [image, ...images] } : row;
+  // A title changed by hand is locked, so the next crawl does not put the store's title back.
+  const locked = before && before.title !== title ? { title_locked: true } : {};
+  const patch = image && !images.includes(image) ? { ...row, ...locked, images: [image, ...images] } : { ...row, ...locked };
   const { error } = await sb.from("products").update(patch).eq("id", id);
   if (error) done(fd, { error: `Could not save: ${error.message}` });
   const refreshErr = await refreshPublic(sb);

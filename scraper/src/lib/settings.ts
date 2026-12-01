@@ -18,6 +18,10 @@ export interface ApproveRule {
 export const settings = {
   approve: { enabled: config.autoApprove, maxPrice: 999, minTitleLength: 16, requireImage: true, requireCategory: true } as ApproveRule,
   refresh: { popular: 60, others: 360 },
+  /** Root or leaf slugs from admin → Settings → Popular categories (empty = built-in POPULAR_LEAVES). */
+  popularCategories: [] as string[],
+  /** Max items saved per store per run from admin → Settings → Scrape limits (0 or missing = no cap). */
+  itemCaps: {} as Record<string, number>,
   source: "env" as "env" | "db",
 };
 
@@ -28,6 +32,9 @@ export async function loadSettings(cliMaxPages?: number) {
     const auto = await getSetting<Record<string, unknown> | null>("auto_approve", null);
     const refresh = await getSetting<{ popular?: number; others?: number } | null>("refresh_interval_minutes", null);
     if (limits?.per_run_max_pages) config.maxPages = Number(limits.per_run_max_pages);
+    if (limits) for (const [k, v] of Object.entries(limits)) if (k !== "per_run_max_pages" && Number(v) > 0) settings.itemCaps[k] = Number(v);
+    const popular = await getSetting<unknown>("popular_categories", null);
+    if (Array.isArray(popular)) settings.popularCategories = popular.map(String).filter((s) => /^[a-z0-9-]+$/.test(s));
     if (auto && typeof auto.enabled === "boolean") {
       settings.approve = {
         enabled: auto.enabled,

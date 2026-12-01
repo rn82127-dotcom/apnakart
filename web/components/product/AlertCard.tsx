@@ -10,8 +10,10 @@ type Channel = "push" | "whatsapp" | "email";
 const CH: [Channel, string][] = [["push", "Notification"], ["whatsapp", "WhatsApp"], ["email", "Email"]];
 
 export function AlertCard({ productId, price, effective }: { productId: string; price: number; effective: number }) {
-  const suggestions = Array.from(new Set([effective, price, Math.max(1, Math.floor((price * 0.8) / 10) * 10 - 1)])).filter((v) => v > 0);
-  const [target, setTarget] = useState<number | "custom">(suggestions[1] ?? suggestions[0]);
+  // Every suggestion is below today's price, so a new alert never fires straight away.
+  const below = (f: number) => Math.max(1, Math.floor((price * f) / 10) * 10 - 1);
+  const suggestions = Array.from(new Set([effective < price ? effective : below(0.95), below(0.9), below(0.8)])).filter((v) => v > 0 && v < price);
+  const [target, setTarget] = useState<number | "custom">(suggestions[1] ?? suggestions[0] ?? "custom");
   const [custom, setCustom] = useState("");
   const [channels, setChannels] = useState<Channel[]>(["push", "email"]);
   const [email, setEmail] = useState("");

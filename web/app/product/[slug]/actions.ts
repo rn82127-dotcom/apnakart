@@ -38,6 +38,12 @@ export async function createAlert(input: AlertInput): Promise<{ ok: boolean; moc
   if (!sb) return { ok: true, mock: true, status: "saved" };
   if (!(await allowHit(sb, "alert", 10))) return { ok: false, error: "Too many alerts from your network. Please try again in an hour." };
 
+  // The target must be below today's best fresh in-stock price, or the alert would fire on the next run.
+  // Products with no live price (out of stock or stale) accept any target.
+  const { data: live } = await sb.from("product_cards_mv").select("price").eq("id", input.productId).maybeSingle();
+  if (live?.price != null && target >= Number(live.price))
+    return { ok: false, error: `Pick a target below today's price (₹${Math.round(Number(live.price)).toLocaleString("en-IN")})` };
+
   // Opt-in record for this email (created once).
   await sb.from("alert_emails").upsert({ email }, { onConflict: "email", ignoreDuplicates: true });
   const { data: sub, error: se } = await sb

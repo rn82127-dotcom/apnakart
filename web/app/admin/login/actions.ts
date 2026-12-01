@@ -8,7 +8,8 @@ export async function signIn(formData: FormData) {
   const password = String(formData.get("password") || "");
   const sb = await getAuthClient();
   if (!sb) redirect("/admin/login?error=" + encodeURIComponent("Supabase is not configured"));
-  if (!isAdminEmail(email)) redirect("/admin/login?error=" + encodeURIComponent("This email is not an admin"));
+  // Same message for a non-admin email and a wrong password, so the login does not reveal who the admin is.
+  if (!isAdminEmail(email)) redirect("/admin/login?error=" + encodeURIComponent("Wrong email or password"));
   const { error } = await sb.auth.signInWithPassword({ email, password });
   if (error) redirect("/admin/login?error=" + encodeURIComponent("Wrong email or password"));
   redirect("/admin");

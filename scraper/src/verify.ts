@@ -38,6 +38,8 @@ async function save(id: string, patch: Record<string, unknown>) {
   return error;
 }
 
+const VERIFY_STORES = ["flipkart", "shopsy", "snapdeal", "croma"];
+
 async function main() {
   if (!config.scrapeSecret) throw new Error("SCRAPE_SECRET is required");
   const fresh = await getSetting<{ verify_after_hours?: number; verify_batch?: number }>("freshness", {});
@@ -48,7 +50,10 @@ async function main() {
 
   const { data, error } = await db()
     .from("offers")
-    .select("id, url, price, in_stock, stores(slug)")
+    .select("id, url, price, in_stock, stores!inner(slug)")
+    // Only stores whose product pages we can read. JioMart/Myntra pages are unreadable here and never get
+    // last_checked_at stamped, so including them would return the same rows every run and starve the rest.
+    .in("stores.slug", VERIFY_STORES)
     .lt("last_checked_at", cutoff)
     .eq("in_stock", true)
     .order("last_checked_at", { ascending: true })

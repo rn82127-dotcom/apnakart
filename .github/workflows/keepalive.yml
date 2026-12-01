@@ -1,0 +1,24 @@
+name: Keep workflows alive
+
+# GitHub turns off scheduled workflows in a public repo after 60 days without repo activity.
+# This re-enables them every 2 weeks (the API call resets the inactivity timer for each workflow).
+on:
+  schedule:
+    - cron: "0 3 1,15 * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          for wf in scrape.yml alerts.yml backup.yml keepalive.yml; do
+            gh api -X PUT "repos/$REPO/actions/workflows/$wf/enable" && echo "enabled $wf" || echo "::warning::could not enable $wf"
+          done

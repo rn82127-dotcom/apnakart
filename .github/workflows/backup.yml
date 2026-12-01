@@ -7,8 +7,12 @@ name: Daily DB backup
 #
 # Required repository secrets:
 #   BACKUP_PASSPHRASE = a long random passphrase only the owner knows
-#   SUPABASE_DB_URL = postgresql://postgres.tvhjiyysjjetksmicope:<DB_PASSWORD>@aws-0-ap-south-1.pooler.supabase.com:5432/postgres
-#   (Supabase → Project Settings → Database → Connection string → "Session pooler". Use port 5432, not 6543.)
+#   SUPABASE_DB_URL      = DB1 (hot, apnakart_latest):
+#       postgresql://postgres.tpkbkrygykzzvckincyn:<DB1_PASSWORD>@aws-0-ap-south-1.pooler.supabase.com:5432/postgres
+#   SUPABASE_COLD_DB_URL = DB2 (cold, apnakart_history: price_history, clicks, product_views):
+#       postgresql://postgres.nulczaipxikebwfrzevy:<DB2_PASSWORD>@<host from DB2's dashboard>:5432/postgres
+#   Copy the exact string from Supabase → Connect → "Session pooler" (port 5432, not 6543); the aws-N host can differ.
+#   DB1 only holds *foreign tables* for the cold data, so pg_dump of DB1 does not include it: DB2 is dumped separately.
 on:
   schedule:
     - cron: "0 21 * * *"
@@ -45,6 +49,18 @@ jobs:
             -o "apnakart-$STAMP.dump.gpg" "apnakart-$STAMP.dump" 3<<<"$PASSPHRASE"
           rm -f "apnakart-$STAMP.dump"
           ls -lh "apnakart-$STAMP.dump.gpg"
+      - name: Dump cold DB (price history, clicks, views)
+        env:
+          DB_URL: ${{ secrets.SUPABASE_COLD_DB_URL }}
+          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$DB_URL" ]; then echo "::warning::SUPABASE_COLD_DB_URL not set: price history / clicks are NOT backed up"; exit 0; fi
+          /usr/lib/postgresql/17/bin/pg_dump "$DB_URL" -Fc --no-owner --no-privileges --schema=public \
+            -f "apnakart-history-$STAMP.dump"
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 --symmetric --cipher-algo AES256 \
+            -o "apnakart-history-$STAMP.dump.gpg" "apnakart-history-$STAMP.dump" 3<<<"$PASSPHRASE"
+          rm -f "apnakart-history-$STAMP.dump"
+          ls -lh "apnakart-history-$STAMP.dump.gpg"
       - name: Upload (encrypted artifact, 30 days)
         uses: actions/upload-artifact@v4
         with:

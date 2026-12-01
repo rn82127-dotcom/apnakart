@@ -1,9 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { askAssistant, type AssistantContext } from "@/lib/assistant";
+import { allowHit } from "@/lib/guard";
+import { getServiceClient } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
-/** Small per-IP limit so the AI key (when set) can't be drained. */
+/** Fallback per-IP limit (only when the DB is not configured). */
 const hits = new Map<string, number[]>();
 function limited(ip: string) {
   const now = Date.now();
@@ -17,7 +19,10 @@ function limited(ip: string) {
 /** POST /api/assistant { q: string, context?: AssistantContext } -> { answer, products, context, more, ai } */
 export async function POST(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  if (limited(ip)) return NextResponse.json({ error: "Too many questions. Try again in a minute." }, { status: 429 });
+  // Shared limit in the DB (works across serverless instances); the in-memory one is only a fallback.
+  const sb = getServiceClient();
+  const ok = sb ? await allowHit(sb, "assistant", 120) : !limited(ip);
+  if (!ok) return NextResponse.json({ error: "Too many questions. Try again later." }, { status: 429 });
   let body: { q?: unknown; context?: AssistantContext | null };
   try {
     body = await req.json();

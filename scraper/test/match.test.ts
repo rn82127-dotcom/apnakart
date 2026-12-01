@@ -32,7 +32,8 @@ async function sameItem(a: [string, string | null, number], b: [string, string |
 before(async () => {
   db = new PGlite({ extensions: { pg_trgm } });
   await db.exec("create role anon; create role authenticated; create role service_role; set check_function_bodies = off;");
-  for (const f of readdirSync(MIGRATIONS).filter((f) => f.endsWith(".sql")).sort())
+  // 0007+ need pg_cron / postgres_fdw (not in PGlite); the matching rules live in 0006 and earlier.
+  for (const f of readdirSync(MIGRATIONS).filter((f) => f.endsWith(".sql") && f < "0007").sort())
     await db.exec(readFileSync(join(MIGRATIONS, f), "utf8").replace(/create extension if not exists pgcrypto;/g, ""));
 });
 

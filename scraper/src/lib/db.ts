@@ -111,9 +111,10 @@ export async function upsertItems(items: ScrapedItem[], ids: Awaited<ReturnType<
   const known = items.filter((i) => !fresh.includes(i) && productByStoreId.has(i.storeProductId) && i.title?.trim().length >= 8);
   if (known.length) {
     const pids = [...new Set(known.map((i) => productByStoreId.get(i.storeProductId)!))];
-    const { data: cur, error: et } = await db().from("products").select("id, title").in("id", pids);
+    const { data: cur, error: et } = await db().from("products").select("id, title, title_locked").in("id", pids);
     if (et) console.warn("[db] title read", et.message);
-    const titleOf = new Map((cur ?? []).map((p) => [p.id as string, p.title as string]));
+    // Titles an admin edited are locked (products.title_locked) and never overwritten by the scraper.
+    const titleOf = new Map((cur ?? []).filter((p) => !p.title_locked).map((p) => [p.id as string, p.title as string]));
     const seen = new Set<string>();
     for (const i of known) {
       const id = productByStoreId.get(i.storeProductId)!;

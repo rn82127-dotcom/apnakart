@@ -65,6 +65,8 @@ async function crawlCategory(
 
   for (let page = startPage; page <= config.maxPages; page++) {
     if (outOfTime()) { outcome = "time"; break; }
+    const cap = settings.itemCaps[store] ?? 0;
+    if (cap && stats.fetched >= cap) { outcome = "capped"; break; }
     if (counters.requests++ > 0) await politeDelay();
     const url = adapter.searchUrl(leaf.query, page);
     try {
@@ -140,8 +142,10 @@ async function scrapeStore(store: StoreSlug, leaves: Leaf[], ids: Ids | null, re
   let abort: string | null = null;
 
   try {
+    const cap = settings.itemCaps[store] ?? 0;
     for (const leaf of leaves) {
       if (outOfTime()) { abort = "time budget reached"; break; }
+      if (cap && stats.fetched >= cap) { abort = `item cap ${cap} reached (admin → Settings)`; break; }
       const rp = resume
         ? resumePoint(progress[progressKey(store, leaf.slug)], config.maxPages, config.resumeMaxAgeHours)
         : { skip: false, startPage: 1, entry: undefined };
@@ -179,7 +183,7 @@ async function main() {
   await loadSettings(Number(arg("max-pages")) || undefined);
   console.log(`[scraper] settings from ${settings.source}: max ${config.maxPages} pages, auto-approve ${settings.approve.enabled ? "rule" : "off"}`);
   const { leaves: all, source } = await loadLeaves();
-  const leaves = selectLeaves(all, arg("category"), arg("slice"));
+  const leaves = selectLeaves(all, arg("category"), arg("slice"), settings.popularCategories);
   console.log(`[scraper] ${leaves.length}/${all.length} leaf categories (from ${source}) × ${stores.join(",")}; max ${config.maxPages} pages each${flag("resume") ? "; resume" : ""}`);
 
   const ids = config.dryRun ? null : await lookupIds();

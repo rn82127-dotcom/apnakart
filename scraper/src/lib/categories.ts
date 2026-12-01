@@ -95,10 +95,10 @@ export async function loadLeaves(): Promise<{ leaves: Leaf[]; source: "db" | "fa
  * Resolve --category: a leaf slug, a root slug (= all its leaves), a comma-separated list of either,
  * "popular", or undefined (= all leaves). Optional --slice k/n keeps every n-th leaf starting at k (0-based).
  */
-export function selectLeaves(all: Leaf[], category?: string, slice?: string): Leaf[] {
+export function selectLeaves(all: Leaf[], category?: string, slice?: string, popular: string[] = []): Leaf[] {
   let out = all;
   if (category) {
-    const wanted = category.split(",").map((s) => s.trim()).filter(Boolean).flatMap((s) => (s === "popular" ? POPULAR_LEAVES : [s]));
+    const wanted = category.split(",").map((s) => s.trim()).filter(Boolean).flatMap((s) => (s === "popular" ? (popular.length ? popular : POPULAR_LEAVES) : [s]));
     out = all.filter((l) => wanted.includes(l.slug) || wanted.includes(l.parent));
     const unknown = wanted.filter((w) => !all.some((l) => l.slug === w || l.parent === w));
     if (unknown.length) throw new Error(`Unknown category: ${unknown.join(", ")}`);
