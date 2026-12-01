@@ -6,8 +6,9 @@
  *   npm run bulk                                   # all MVP stores, target RECOMMENDED_TARGET (120000)
  *   npm run bulk -- --stores shopsy --category fashion --max-pages 30
  *   npm run bulk -- --fresh                        # ignore crawl-progress.json and start a new cycle
+ *   Other flags: --max-age-hours N (resume window, default 168), --in-order (DB order instead of thinnest leaves first)
  *
- * Iterates over every leaf category × store (stores in parallel, leaves in order), page by page, saving each page to
+ * Iterates over every leaf category × store (stores in parallel; leaves with the fewest approved products first), page by page, saving each page to
  * crawl-progress.json, so a stopped run (Ctrl-C, reboot, lost SSH) continues where it left off: just run it again.
  * Stops cleanly when
  *   - approved products >= --target, or
@@ -72,8 +73,19 @@ async function main() {
 
   await loadSettings(Number(arg("max-pages")) || undefined);
   const { leaves: all, source } = await loadLeaves();
-  const leaves = selectLeaves(all, arg("category"));
+  let leaves = selectLeaves(all, arg("category"));
   const ids = config.dryRun ? null : await lookupIds();
+  if (ids && !flag("in-order")) {
+    // Thinnest categories first (the 0015 leaves start at 0), so a run that stops at the target or the size guard
+    // leaves a balanced catalogue instead of re-crawling the big old leaves first. --in-order keeps the DB order.
+    const { data, error } = await db().rpc("admin_category_counts");
+    if (error) console.warn("[bulk] admin_category_counts:", error.message, "(keeping category order)");
+    else {
+      const approvedBy = new Map(((data ?? []) as { category_id: number; approved: number }[]).map((r) => [Number(r.category_id), Number(r.approved)]));
+      const n = (slug: string) => approvedBy.get(ids.category.get(slug) ?? -1) ?? 0;
+      leaves = [...leaves].sort((a, b) => n(a.slug) - n(b.slug));
+    }
+  }
   if (ids) {
     const missing = leaves.filter((l) => !ids.category.has(l.slug)).map((l) => l.slug);
     if (missing.length) throw new Error(`Leaf categories missing in DB (apply 0015_more_categories.sql?): ${missing.join(", ")}`);
