@@ -91,3 +91,14 @@ BuyHatke-style price comparison + deals site. Only products up to ₹999. No Mee
 - Backfill / full rebuild: `cd scraper && npx tsx src/match.ts` (add `--reset` to clear automatic groups first, `--root earbuds` for one root). Via SQL editor instead: `select match_refresh_features(15000);` until 0, then `select match_backfill_batch(null, 20000);` repeating with the returned last_id until processed = 0, then `select refresh_product_cards();`. After changing match_features(): `truncate product_match;` and re-run.
 - Tests: `cd scraper && npm test` (PGlite + pg_trgm; 12 tests incl. boAt Airdopes 141 match, 64GB vs 128GB, pack of 2 vs 1, colours, designs).
 - Live result 30 Nov: 199 groups / 403 products, 0 same-store violations. Deliberately precision-first (manual review of a 60-group sample on a copy of live data: ~85–90% clearly correct; misses are favoured over wrong merges). Known weak spots: lipstick shades missing from one title, generic one-line titles. Use Unlink for bad groups.
+
+## Part 1 done (1 Dec 2026): security + GitHub
+- web: Next.js 14.2.35 -> 16.4.6 (Turbopack build), React 19.3.1, @supabase/ssr 0.12, postcss 8.5 (npm audit: 0 vulnerabilities). TypeScript pinned ~5.9.
+- middleware.ts renamed to proxy.ts (`export async function proxy`), same /admin guard.
+- Async request APIs: page `params`/`searchParams` are Promises (awaited at the top of each page), `cookies()` awaited, `getAuthClient()` is now async. `req.ip` removed (uses x-forwarded-for / x-real-ip).
+- next.config: `eslint` key removed (not supported in 16). Route-level `preferredRegion` removed (deprecated); bom1 comes from vercel.json + project setting.
+- globals.css: duplicate `@import "../styles/home.css"` after the Tailwind directives removed (Turbopack requires @import first; the import at the top stays, same order as before).
+- .github/workflows/scrape.yml: manual inputs only reach the shell through env vars and are validated (store allow-list, category ^[a-z0-9,-]+$, max_pages numeric). Node 22 (supabase-js needs native WebSocket), checkout/setup-node v5. Myntra job is skipped until a MYNTRA_PROXY_URL secret exists.
+- GitHub: full code on github.com/sanjeeb777/apnakart main. Actions secrets set: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SCRAPE_SECRET, SNAPDEAL/SHOPSY/JIOMART_PROXY_URL (https://apanakart.vercel.app/api/scrape/<store>), AUTO_APPROVE=1. TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID NOT set yet (owner must add them: repo Settings -> Secrets and variables -> Actions).
+- Manual test run 1 Dec: flipkart, snapdeal, shopsy, jiomart OK. The hourly schedule now refreshes prices; the old Hark scheduled refresh is no longer needed.
+- Deploy: `cd web && npx vercel deploy --prod` (project apnakart, team rohit-projects1).
