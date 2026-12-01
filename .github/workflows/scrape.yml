@@ -70,7 +70,11 @@ jobs:
             echo "::error::max_pages must be a number (1-999)"; exit 1
           fi
           echo "max_pages=$pages" >> "$GITHUB_OUTPUT"
-          if [ -n "$IN_STORE" ] && [ "$IN_STORE" != "$MATRIX_STORE" ]; then echo "run=false" >> "$GITHUB_OUTPUT"; else echo "run=true" >> "$GITHUB_OUTPUT"; fi
+          run=true
+          if [ -n "$IN_STORE" ] && [ "$IN_STORE" != "$MATRIX_STORE" ]; then run=false; fi
+          # Myntra blocks datacenter IPs: skip it until a residential proxy (MYNTRA_PROXY_URL secret) is set.
+          if [ "$MATRIX_STORE" = "myntra" ] && [ -z "${MYNTRA_PROXY_URL:-}" ]; then run=false; fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
           hour=$(date -u +%H); hour=$((10#$hour))
           echo "slice=$((hour % 6))/6" >> "$GITHUB_OUTPUT"
           echo "popular=$((hour % 2))" >> "$GITHUB_OUTPUT"
