@@ -779,7 +779,7 @@ export async function getAdminDashboard(): Promise<AdminDashboard> {
     sb.from("products").select("id", { count: "exact", head: true }).eq("status", "approved"),
     sb.from("products").select("id", { count: "exact", head: true }).eq("status", "pending"),
     sb.from("alerts").select("id", { count: "exact", head: true }).eq("active", true),
-    sb.from("clicks").select("id", { count: "exact", head: true }).gte("created_at", todayStart.toISOString()),
+    sb.from("clicks").select("created_at", { count: "exact", head: true }).gte("created_at", todayStart.toISOString()),
     sb
       .from("products")
       .select("id, slug, title, image_url, created_at, offers(price, stores(slug))")
