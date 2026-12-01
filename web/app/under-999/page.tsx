@@ -1,6 +1,6 @@
 import { BatchPage, batchMetadata } from "@/components/BatchPage";
 
-export const revalidate = 3600;
+export const revalidate = 600;
 
 export async function generateMetadata() {
   return batchMetadata(999);

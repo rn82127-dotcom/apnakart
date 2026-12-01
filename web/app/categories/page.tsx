@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { SiteShell } from "@/components/SiteShell";
 import { childCategories, getCategories, rootCategories } from "@/lib/data";
 
-export const revalidate = 3600;
+export const revalidate = 600;
 
 export const metadata: Metadata = {
   title: "All categories under ₹999",

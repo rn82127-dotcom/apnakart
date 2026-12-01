@@ -10,7 +10,7 @@ import { RecentlyViewed } from "@/components/RecentlyViewed";
 import { getAllOffers, getBatchCounts, getCategories, getDropsFeed, mixByStore, queryProducts } from "@/lib/data";
 import { MAX_PRICE } from "@/lib/site";
 
-export const revalidate = 3600;
+export const revalidate = 600;
 
 const HOME_PAGE_SIZE = 32;
 
