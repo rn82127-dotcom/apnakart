@@ -24,3 +24,17 @@ export function duration(fromIso: string, toIso?: string | null) {
   const h = Math.floor(m / 60);
   return `${h}h ${m % 60}m`;
 }
+
+/**
+ * Short card title: drops spec tails after the first comma, pipe, bracket or " - " / " with ",
+ * then trims to `max` characters on a word boundary. The full title goes in a title attribute.
+ */
+export function shortTitle(title: string, max = 42): string {
+  const clean = title.replace(/\s+/g, " ").trim();
+  let t = clean.split(/\s*[,|(\[{]\s*|\s+[-–—:]\s+|\s+with\s+|\s+for\s+(?=\w+\s+\w+)/i)[0].trim();
+  if (t.length < 12) t = clean;
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max + 1);
+  const sp = cut.lastIndexOf(" ");
+  return (sp > max * 0.6 ? cut.slice(0, sp) : t.slice(0, max)).replace(/[\s,.;:/&+-]+$/, "") + "…";
+}

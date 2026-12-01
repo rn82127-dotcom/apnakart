@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CompareIcon, DownIcon, StarIcon } from "./icons";
 import { StoreLogo } from "./StoreLogo";
 import { WishlistHeart } from "./WishlistHeart";
-import { compact, inr, pctOff } from "@/lib/format";
+import { compact, inr, pctOff, shortTitle } from "@/lib/format";
 import type { ProductCard as P } from "@/lib/types";
 
 export function ProductCard({ p, variant = "listing" }: { p: P; variant?: "listing" | "drop" }) {
@@ -19,7 +19,7 @@ export function ProductCard({ p, variant = "listing" }: { p: P; variant?: "listi
           <img src={p.image} alt={p.title} loading="lazy" />
         </Link>
       </div>
-      <h4><Link href={`/product/${p.slug}`}>{p.title}</Link></h4>
+      <h4 title={p.title}><Link href={`/product/${p.slug}`}>{shortTitle(p.title)}</Link></h4>
       {p.ratingCount > 0 ? (
         <div className="rate">
           <StarIcon />

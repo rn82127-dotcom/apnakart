@@ -16,10 +16,11 @@ export function Hero(_props: { productCount: number; dropsToday: number; feature
           <Link className="btn-shop" href="#store">Shop Now <ArrowIcon /></Link>
         </div>
         <div className="hero-stores" aria-label="Stores we compare">
-          <span className="hs hs-fk"><img src="/img/stores/flipkart.webp" alt="Flipkart" width={150} height={40} /></span>
+          <span className="hs hs-fk"><img src="/img/stores/flipkart-icon.webp" alt="" width={30} height={30} />Flipkart</span>
           <span className="hs hs-sy"><b className="sy-mark" aria-hidden="true">S</b>Shopsy</span>
-          <span className="hs hs-sd"><img src="/img/stores/snapdeal.webp" alt="Snapdeal" width={150} height={32} /></span>
+          <span className="hs hs-sd"><img src="/img/stores/snapdeal-icon.webp" alt="" width={30} height={30} />snapdeal</span>
         </div>
+        <span className="hero-deco" aria-hidden="true"><i className="d1" /><i className="d2" /><i className="d3" /><i className="sp s1" /><i className="sp s2" /><i className="sp s3" /><i className="sp s4" /></span>
         <img className="hero-art" src="/img/hero-woman.webp" alt="Smiling shopper holding colourful shopping bags" width={667} height={560} fetchPriority="high" />
         <div className="hero-dots" aria-hidden="true"><i className="on" /><i /><i /></div>
       </section>

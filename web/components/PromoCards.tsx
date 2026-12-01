@@ -24,7 +24,7 @@ export function PromoCards() {
           <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="e.g. Best earbuds under ₹500" aria-label="Ask the AI shopping assistant" />
           <button type="submit">Ask Now <ArrowIcon size={14} /></button>
         </form>
-        <img className="art" src="/img/robot3d.png" alt="" width={328} height={500} loading="lazy" />
+        <img className="art art-robot" src="/img/robot3d-v2.webp" alt="Friendly AI shopping assistant robot" width={326} height={440} loading="lazy" />
       </div>
       <div className="pb al">
         <h3>Price drops, you know instantly</h3>
@@ -33,7 +33,7 @@ export function PromoCards() {
           <button type="button" className="al-wa" onClick={() => channel("WhatsApp")}><WhatsAppIcon size={16} />WhatsApp</button>
           <button type="button" className="al-em" onClick={() => channel("email")}><MailIcon size={16} />Email</button>
         </div>
-        <img className="art" src="/img/bell3d.png" alt="" width={497} height={500} loading="lazy" />
+        <img className="art art-bell" src="/img/bell3d-v2.webp" alt="Price alert bell" width={318} height={400} loading="lazy" />
       </div>
     </section>
   );

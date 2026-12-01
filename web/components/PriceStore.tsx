@@ -18,7 +18,7 @@ export function PriceStore({ counts }: { counts: BatchCount[] }) {
               <small>Under</small>
               <b>₹{v}</b>
               <span className="go">Shop Now <ArrowIcon size={14} /></span>
-              <img src={s.image} alt="" loading="lazy" />
+              <span className="pc-art" aria-hidden="true"><img src={s.image} alt="" loading="lazy" /><i className="pc-shadow" /></span>
             </Link>
           );
         })}
