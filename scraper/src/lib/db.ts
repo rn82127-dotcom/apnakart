@@ -1,4 +1,4 @@
-import { autoApproves } from "./settings.js";
+import { autoApproves, sizeGuard } from "./settings.js";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { config } from "../config.js";
 import type { ScrapeStats, ScrapedItem, StoreSlug } from "../types.js";
@@ -55,8 +55,11 @@ export async function finishRun(id: number | null, stats: ScrapeStats, status: "
  * Upsert items: find/create products (new ones land as status 'pending' for the admin queue),
  * then upsert offers on (store_id, store_product_id). The DB trigger writes price_history only on change.
  */
-export async function upsertItems(items: ScrapedItem[], ids: Awaited<ReturnType<typeof lookupIds>>) {
-  if (!items.length || config.dryRun) return { inserted: 0, updated: 0 };
+export async function upsertItems(items: ScrapedItem[], ids: Awaited<ReturnType<typeof lookupIds>>, opts: { noNew?: boolean } = {}) {
+  if (!items.length || config.dryRun) return { inserted: 0, updated: 0, skippedNew: 0 };
+  // Size guard (settings.max_db_mb): above it, refresh offers of known products only and create nothing new.
+  // opts.noNew: this run reached its per-store new-product cap (admin → Settings).
+  const guardOn = (await sizeGuard.check()) || !!opts.noNew;
   const storeId = ids.store.get(items[0].store);
   if (!storeId) throw new Error(`Unknown store ${items[0].store}`);
 
@@ -71,7 +74,8 @@ export async function upsertItems(items: ScrapedItem[], ids: Awaited<ReturnType<
   // New products → pending (or approved when AUTO_APPROVE=1). Cross-store matching runs after the offers are saved
   // (matchProducts below): it needs each product's store and price.
   const slugSeen = new Set<string>();
-  const fresh = items.filter((i) => {
+  const unknown = items.filter((i) => !productByStoreId.has(i.storeProductId)).length;
+  const fresh = guardOn ? [] : items.filter((i) => {
     if (productByStoreId.has(i.storeProductId)) return false;
     const slug = slugify(i.title, `${i.store}${i.storeProductId}`);
     if (slugSeen.has(slug)) return false; // Postgres rejects ON CONFLICT hitting the same row twice in one statement
@@ -85,7 +89,7 @@ export async function upsertItems(items: ScrapedItem[], ids: Awaited<ReturnType<
       brand: i.brand ?? null,
       category_id: i.categorySlug ? ids.category.get(i.categorySlug) ?? null : null,
       image_url: i.imageUrl ?? null,
-      images: i.imageUrl ? [i.imageUrl] : [],
+      images: [], // the main image lives in image_url; images holds extras only when a store gives them (0016)
       specs: i.specs ?? {},
       variant_key: i.variantKey ?? null,
       rating: i.rating ?? null,
@@ -159,13 +163,15 @@ export async function upsertItems(items: ScrapedItem[], ids: Awaited<ReturnType<
       in_stock: i.inStock,
       last_checked_at: now,
     }));
-  const { error: e3 } = await db().from("offers").upsert(offers, { onConflict: "store_id,store_product_id" });
-  if (e3) throw e3;
+  if (offers.length) {
+    const { error: e3 } = await db().from("offers").upsert(offers, { onConflict: "store_id,store_product_id" });
+    if (e3) throw e3;
+  }
 
   // Cross-store matching for the products created in this batch (migration 0006, public.match_products).
   const freshIds = fresh.map((i) => productByStoreId.get(i.storeProductId)).filter((x): x is string => !!x);
   const grouped = await matchProducts([...freshIds, ...retitled]);
-  return { inserted: fresh.length, updated: offers.length - fresh.length, grouped, retitled: retitled.length };
+  return { inserted: fresh.length, updated: offers.length - fresh.length, grouped, retitled: retitled.length, skippedNew: guardOn ? unknown : 0 };
 }
 
 let matchUnavailable = false;

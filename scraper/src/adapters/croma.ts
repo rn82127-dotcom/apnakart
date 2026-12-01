@@ -33,6 +33,27 @@ const RELEVANT: Record<string, RegExp> = {
   backpack: /\bbackpack\b/i,
   "sling bag": /\bsling bag\b/i,
   "led string lights": /\b(string light|fairy light|led strip)/i,
+  // 0015_more_categories.sql
+  "wired headphones with mic": /\bwired\b.*\b(headphones?|headset)\b/i,
+  "bluetooth headphones over ear": /\b(headphones?|headset)\b/i,
+  "camera lens protector": /\blens (protector|guard)\b/i,
+  "smart watch strap": /\bstraps?\b/i,
+  "electric kettle": /\bkettle\b/i,
+  "laptop bag": /\blaptop (bag|backpack|sleeve)\b/i,
+  "power bank 10000mah": /\bpower ?bank\b/i,
+  "wireless mouse": /\bmouse\b/i,
+  "usb keyboard": /\bkeyboard\b/i,
+  "pendrive 64gb": /\b(pen ?drive|flash drive|usb drive)\b/i,
+  "micro sd memory card": /\b(memory card|micro ?sd|sd card)\b/i,
+  "selfie stick tripod": /\b(selfie stick|tripod)\b/i,
+  "ring light": /\bring light\b/i,
+  "beard trimmer for men": /\btrimmer\b/i,
+  "hair dryer": /\bhair dryer\b/i,
+  "hair straightener": /\b(straightener|curler)\b/i,
+  "body massager": /\bmassager\b/i,
+  "led bulb": /\bled bulb\b/i,
+  "car charger": /\bcar charger\b/i,
+  calculator: /\bcalculator\b/i,
 };
 /** Croma search words that work better than our generic category query. */
 const CROMA_QUERY: Record<string, string> = { "true wireless earbuds": "earbuds", "bluetooth neckband": "neckband" };
@@ -81,6 +102,7 @@ export function cromaAdapter(): Adapter {
   return {
     store: "croma",
     searchUrl: api,
+    supports: (query) => !!cromaRelevant(query),
     async fetchPage(query, page): Promise<ScrapedItem[]> {
       const re = cromaRelevant(query);
       if (!re) return []; // category Croma doesn't sell

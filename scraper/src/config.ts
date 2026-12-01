@@ -10,7 +10,7 @@ export const config = {
   telegramToken: process.env.TELEGRAM_BOT_TOKEN || "",
   telegramChatId: process.env.TELEGRAM_CHAT_ID || "",
   maxPrice: 999,
-  maxPages: Number(process.env.SCRAPE_MAX_PAGES || 25), // hard cap on listing pages per store × category
+  maxPages: Number(process.env.SCRAPE_MAX_PAGES || 50), // hard cap on listing pages per store × category (settings win)
   maxConsecutiveFailures: 2, // stop a category after this many failed pages in a row
   // Stop cleanly (progress saved) once a run has used this many minutes; 0 = no limit.
   timeBudgetMin: Number(process.env.SCRAPE_TIME_BUDGET_MIN || 0),

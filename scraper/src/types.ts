@@ -20,6 +20,10 @@ export interface ScrapedItem {
 
 export interface ScrapeStats {
   fetched: number;
+  /** New products created (the per-store item cap in admin → Settings counts these). */
+  inserted: number;
+  /** New products not created: DB size guard (settings.max_db_mb) on, or the run reached its new-product cap. */
+  skippedNew: number;
   failed: number;
   duplicates: number;
   skippedOverPrice: number;
@@ -32,6 +36,8 @@ export interface Adapter {
   searchUrl(query: string, page: number): string;
   /** Fetch + parse one search-result page. Returns normalised items (unfiltered, no categorySlug). */
   fetchPage(query: string, page: number): Promise<ScrapedItem[]>;
+  /** Optional: false for categories the store does not sell (skipped, not counted as a failure). */
+  supports?(query: string): boolean;
   /** Optional cleanup (e.g. close Playwright browser). */
   close?(): Promise<void>;
 }
