@@ -143,7 +143,7 @@ export default async function AdminSettingsPage(props: { searchParams: Promise<{
               <input name="per_run_max_pages" type="number" min={1} max={200} defaultValue={s.scrapeLimits.per_run_max_pages} required />
             </label>
             {Object.entries(s.scrapeLimits).filter(([k]) => k !== "per_run_max_pages").map(([k, v]) => (
-              <label key={k}>{STORE_NAMES[k] ?? k} item cap <small>per run</small>
+              <label key={k}>{STORE_NAMES[k] ?? k} item cap <small>new products per run</small>
                 <input name={`limit_${k}`} type="number" min={0} max={100000} defaultValue={v} />
               </label>
             ))}

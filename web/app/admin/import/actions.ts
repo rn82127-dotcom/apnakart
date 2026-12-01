@@ -126,7 +126,8 @@ async function resolveDelete(csv: string): Promise<DeletePreview> {
       }
     } else {
       let q = sb.from("offers").select("id, store_id, store_product_id, product_id, products(slug, title)").in("store_product_id", chunk);
-      if (storeFilter) q = q.eq("store_id", storeFilter);
+      // store_id = any(...) lets the unique (store_id, store_product_id) index serve the lookup (migration 0016).
+      q = storeFilter ? q.eq("store_id", storeFilter) : q.in("store_id", [...storeSlug.keys()]);
       const { data, error } = await q;
       if (error) return { ok: false, message: error.message };
       for (const o of (data ?? []) as Row[]) {

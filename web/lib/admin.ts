@@ -138,7 +138,8 @@ export async function listProducts(f: ProductFilters, refs: { stores: AdminStore
     if (UUID.test(q)) qb = qb.eq("id", q);
     else {
       // Also match a store product id exactly (FSN / pid).
-      const { data: byOffer } = await sb.from("offers").select("product_id").eq("store_product_id", q).limit(20);
+      // store_id = any(...) lets the unique (store_id, store_product_id) index serve it (migration 0016).
+      const { data: byOffer } = await sb.from("offers").select("product_id").in("store_id", refs.stores.map((s) => s.id)).eq("store_product_id", q).limit(20);
       const ids = (byOffer ?? []).map((o: Row) => o.product_id as string);
       const ors = [`title.ilike."*${q}*"`, `slug.ilike."*${q}*"`, `brand.ilike."*${q}*"`];
       if (ids.length) ors.push(`id.in.(${ids.join(",")})`);

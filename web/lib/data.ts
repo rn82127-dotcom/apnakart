@@ -40,6 +40,9 @@ type Row = Record<string, any>;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Q = any;
 
+/** Category names by slug, filled by getCategories(). The lean cards (migration 0016) carry slugs only. */
+const catNames = new Map<string, string>();
+
 const toCard = (r: Row): ProductCard => ({
   id: r.id,
   slug: r.slug,
@@ -47,9 +50,9 @@ const toCard = (r: Row): ProductCard => ({
   brand: r.brand,
   image: r.image_url || "/img/cat-earbuds.jpg",
   categorySlug: r.category_slug,
-  categoryName: r.category_name,
+  categoryName: r.category_name ?? catNames.get(r.category_slug) ?? "",
   rootCategorySlug: r.root_category_slug ?? r.category_slug,
-  rootCategoryName: r.root_category_name ?? r.category_name,
+  rootCategoryName: r.root_category_name ?? catNames.get(r.root_category_slug ?? r.category_slug) ?? r.category_name ?? "",
   storeCount: Number(r.store_count ?? 1),
   price: Number(r.price),
   mrp: Number(r.mrp ?? r.price),
@@ -101,6 +104,10 @@ function logErr(where: string, error: unknown) {
 
 /* ---------- categories ---------- */
 
+/** Roots with a photo in public/img (cat-<slug>.jpg). Other roots without image_url show the logo until
+ *  category_fill_images() (migration 0015) gives them a product photo. */
+const CAT_IMAGES = new Set(["earbuds", "jewellery", "fashion", "kitchen", "mobile-covers", "beauty", "toys", "home-decor", "footwear", "watches", "bags", "smartwatches"]);
+
 export async function getCategories(): Promise<Category[]> {
   const sb = getPublicClient();
   if (!sb) return MOCK_CATEGORIES;
@@ -111,8 +118,14 @@ export async function getCategories(): Promise<Category[]> {
   const img = (r: Row): string => {
     if (r.image_url) return r.image_url;
     const root = r.parent_id ? byId.get(r.parent_id) : r;
-    return root?.image_url || `/img/cat-${root?.slug ?? r.slug}.jpg`;
+    if (root?.image_url) return root.image_url;
+    const slug = root?.slug ?? r.slug;
+    return CAT_IMAGES.has(slug) ? `/img/cat-${slug}.jpg` : "/img/logo.webp";
   };
+  for (const r of rows) catNames.set(r.slug, r.name);
+  const lowerName = new Map(rows.map((r) => [r.id, String(r.name).toLowerCase()]));
+  catIdsFor = (t: string) =>
+    rows.filter((r) => lowerName.get(r.id)!.includes(t) || (r.parent_id != null && lowerName.get(r.parent_id)?.includes(t))).map((r) => r.id as number);
   // Roots first (by sort), then leaves grouped under their root's order.
   const roots = rows.filter((r) => r.parent_id == null);
   const out: Category[] = [];
@@ -169,31 +182,52 @@ const searchTokens = (q: string) =>
     .slice(0, 6);
 
 /**
- * Where product cards are read from. `product_cards_mv` (migration 0003) is indexed and has discount_pct;
- * without it we read the `product_cards` view, which is slow at scale (see the migration header).
+ * Where product cards are read from, best first:
+ *  - `product_cards_list` (migration 0016): the lean, indexed product_cards_mv joined to products for slug/title/
+ *    brand/image on the primary key. Search runs on the products trigram indexes. Category names come from
+ *    getCategories() (the lean cards carry slugs only).
+ *  - `product_cards_mv` (migration 0003, wide): indexed, has every display column.
+ *  - `product_cards` view: slow at scale (see the 0003 header).
+ * Probed at runtime, so this code works before and after 0016 is applied (deploy it first).
  */
 interface Src {
   sb: Q;
-  table: "product_cards_mv" | "product_cards";
+  table: "product_cards_list" | "product_cards_mv" | "product_cards";
   fast: boolean;
+  /** Migration 0016: search matches products.category_id instead of the (removed) category_name columns. */
+  lean: boolean;
   /** Migration 0006: cards carry is_primary / store_slugs (one card per cross-store match group). */
   grouped: boolean;
 }
 /** Set by cardSource(); listings then show one card per match group. */
 let groupedCards = false;
+/** Set by cardSource(): reading product_cards_list (migration 0016). */
+let leanCards = false;
+/** Category ids (leaf or root) whose own or root name contains the token: the lean search arm for category names. */
+let catIdsFor: (token: string) => number[] = () => [];
 let srcCache: { v: Src; at: number } | null = null;
 async function cardSource(): Promise<Src | null> {
   const pub = getPublicClient();
   if (!pub) return null;
   if (srcCache && Date.now() - srcCache.at < 600_000) return srcCache.v;
-  const { error } = await pub.from("product_cards_mv").select("id").limit(1);
-  const base = !error
-    ? { sb: pub, table: "product_cards_mv" as const, fast: true }
-    : { sb: getServiceReadClient() ?? pub, table: "product_cards" as const, fast: false };
+  const missing = (e: Row | null) => !!e && (e.code === "42P01" || e.code === "PGRST205" || /does not exist|schema cache/i.test(e.message ?? ""));
+  const lean = await pub.from("product_cards_list").select("id").limit(1);
+  let base: Omit<Src, "grouped">;
+  let error: Row | null = lean.error;
+  if (!lean.error) base = { sb: pub, table: "product_cards_list", fast: true, lean: true };
+  else {
+    const mv = await pub.from("product_cards_mv").select("id, title").limit(1);
+    error = mv.error;
+    base = !mv.error
+      ? { sb: pub, table: "product_cards_mv", fast: true, lean: false }
+      : { sb: getServiceReadClient() ?? pub, table: "product_cards", fast: false, lean: false };
+  }
   const probe = await base.sb.from(base.table).select("is_primary").limit(1);
   const v: Src = { ...base, grouped: !probe.error };
   groupedCards = v.grouped;
-  if (!error || error.code === "42P01" || /does not exist|schema cache/i.test(error.message ?? "")) srcCache = { v, at: Date.now() };
+  leanCards = v.lean;
+  // Cache unless the probe hit a transient error (timeout, network).
+  if (!error || missing(error) || missing(lean.error)) srcCache = { v, at: Date.now() };
   return v;
 }
 
@@ -219,8 +253,13 @@ function applyFilters(query: Q, f: ListFilters, leafs: string[] | null, useDiscC
   if (f.dropOnly) query = query.gt("drop", 0);
   if (f.coupon) query = query.eq("has_coupon", true);
   if (f.disc && useDiscCol) query = query.gte("discount_pct", f.disc);
-  for (const t of searchTokens(f.q))
-    query = query.or(`title.ilike.*${t}*,brand.ilike.*${t}*,category_name.ilike.*${t}*,root_category_name.ilike.*${t}*`);
+  for (const t of searchTokens(f.q)) {
+    if (leanCards) {
+      // All arms on products, so Postgres can BitmapOr the title/brand trigram indexes and products_category_idx.
+      const ids = catIdsFor(t);
+      query = query.or(`title.ilike.*${t}*,brand.ilike.*${t}*` + (ids.length ? `,category_id.in.(${ids.join(",")})` : ""));
+    } else query = query.or(`title.ilike.*${t}*,brand.ilike.*${t}*,category_name.ilike.*${t}*,root_category_name.ilike.*${t}*`);
+  }
   return query;
 }
 
@@ -337,7 +376,7 @@ async function mixedPage(src: Src, f: ListFilters, leafs: string[] | null, useDi
         rows.push(...(data ?? []));
       }
       const m = new Map<number, ProductCard>();
-      rows.forEach((row, i) => m.set(from + i, toCard(row)));
+      rows.forEach((row, i) => row.slug && m.set(from + i, toCard(row))); // no slug: product left since the last mv refresh
       fetched.set(k, m);
     }),
   );
@@ -370,7 +409,7 @@ async function sortedPage(src: Src, f: ListFilters, leafs: string[] | null, useD
   const from = f.page * f.pageSize;
   const { data, error, count } = await run(q.order("id").range(from, from + f.pageSize - 1));
   logErr(`sorted ${sort}`, error);
-  const items = (data ?? []).map(toCard);
+  const items = ((data ?? []) as Row[]).filter((r) => r.slug).map(toCard);
   const total = count ?? items.length;
   return { items, total, page: f.page, pageSize: f.pageSize, hasMore: from + items.length < total };
 }
@@ -446,11 +485,12 @@ export async function getCardsByIds(ids: string[]): Promise<ProductCard[]> {
   if (!clean.length) return [];
   const src = await cardSource();
   if (!src) return MOCK_PRODUCTS.filter((p) => clean.includes(p.id));
+  if (src.lean && !catNames.size) await getCategories();
   const uuids = clean.filter((i) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(i));
   if (!uuids.length) return [];
   const { data, error } = await run(src.sb.from(src.table).select(colsFor(src)).in("id", uuids));
   logErr("cards by id", error);
-  const byId = new Map(((data ?? []) as Row[]).map((r) => [r.id, toCard(r)]));
+  const byId = new Map(((data ?? []) as Row[]).filter((r) => r.slug).map((r) => [r.id, toCard(r)]));
   return clean.map((i) => byId.get(i)).filter(Boolean) as ProductCard[];
 }
 
@@ -632,6 +672,7 @@ export async function getProductDetail(slug: string): Promise<ProductDetail | nu
   if (!sb) return mockProductDetail(slug);
 
   const src = (await cardSource())!;
+  if (src.lean && !catNames.size) await getCategories();
   const { data: cardRow0, error: e1 } = await run(src.sb.from(src.table).select("*").eq("slug", slug).maybeSingle());
   logErr("product_card", e1);
   // Product hidden from listings because all its offers are stale / out of stock: keep the page, built from the product row.
