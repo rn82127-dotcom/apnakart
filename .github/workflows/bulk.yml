@@ -1,0 +1,75 @@
+name: Bulk crawl
+
+# Grows the catalogue toward --target (default 1,20,000 approved products) in <= 5 h chunks, every 6 hours, until the
+# target or the DB size guard (settings.max_db_mb, 400 MB) stops it; after that each run exits in a minute.
+# Progress (crawl-progress.json) is carried between runs in the Actions cache, so every run resumes where the last
+# one stopped. Shopsy / Snapdeal / JioMart go through the Vercel bom1 proxy routes (SCRAPE_SECRET).
+on:
+  schedule:
+    - cron: "40 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      stores:
+        description: "Stores, comma-separated"
+        required: false
+        default: "flipkart,shopsy,jiomart,snapdeal,croma"
+      target:
+        description: "Target approved products"
+        required: false
+        default: "120000"
+
+concurrency:
+  group: bulk-crawl
+  cancel-in-progress: false
+
+jobs:
+  bulk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 320
+    defaults:
+      run:
+        working-directory: scraper
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      SCRAPE_SECRET: ${{ secrets.SCRAPE_SECRET }}
+      SNAPDEAL_PROXY_URL: ${{ secrets.SNAPDEAL_PROXY_URL }}
+      SHOPSY_PROXY_URL: ${{ secrets.SHOPSY_PROXY_URL }}
+      JIOMART_PROXY_URL: ${{ secrets.JIOMART_PROXY_URL }}
+      AUTO_APPROVE: ${{ secrets.AUTO_APPROVE }}
+      CRAWL_PROGRESS_FILE: ${{ runner.temp }}/bulk/crawl-progress.json
+      IN_STORES: ${{ github.event.inputs.stores }}
+      IN_TARGET: ${{ github.event.inputs.target }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scraper/package-lock.json
+      - run: npm ci
+      - name: Restore progress
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/bulk
+          key: bulk-progress-${{ github.run_id }}
+          restore-keys: bulk-progress-
+      - name: Bulk crawl (stops at target, size guard, or 290 min)
+        run: |
+          set -uo pipefail
+          mkdir -p "$(dirname "$CRAWL_PROGRESS_FILE")"
+          stores="${IN_STORES:-flipkart,shopsy,jiomart,snapdeal,croma}"
+          target="${IN_TARGET:-120000}"
+          printf '%s' "$stores" | grep -Eq '^[a-z,]+$' || { echo "::error::bad stores"; exit 1; }
+          printf '%s' "$target" | grep -Eq '^[0-9]{1,7}$' || { echo "::error::bad target"; exit 1; }
+          # SIGINT = clean stop: progress is saved after the current page.
+          timeout -s INT -k 5m 290m node --import tsx src/bulk.ts --stores "$stores" --target "$target"
+          code=$?
+          if [ $code -eq 124 ] || [ $code -eq 130 ]; then echo "time budget reached; next run resumes"; exit 0; fi
+          exit $code
+      - name: Save progress
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/bulk
+          key: bulk-progress-${{ github.run_id }}
