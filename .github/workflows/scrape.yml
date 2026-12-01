@@ -1,10 +1,11 @@
 name: Scrape prices
 
-# Hourly rotating crawl. Leaf categories (from the DB, ~150) are split into 32 slices (~5 leaves each); each due run
+# Hourly rotating crawl. Leaf categories (from the DB, ~150) are split into 40 slices (<= 4 leaves each); each due run
 # takes the next slice (round-robin counter in settings.refresh_state). With "others" = 360 min (admin → Settings) every
-# hourly run is due, so each store × leaf is re-crawled every 32 h, inside the 48 h target and well inside the 72 h
-# stale cutoff. Worst case per slice: 5 leaves × 50 pages × ~7.5 s = ~31 min < the 40 min budget. Popular categories
-# (admin → Settings, fallback POPULAR_LEAVES) get a shallow 5-page refresh (8 min budget). Math: HANDOFF.md "2 lakh plan".
+# hourly run is due, so each store × leaf is re-crawled every ~40 h: inside the 48 h target, 32 h before the 72 h stale
+# cutoff. Worst case per slice: 4 leaves × 50 pages × ~12 s/page (measured: delay + fetch + DB upsert) = 40 min, the
+# slice budget. Popular categories (admin → Settings, fallback POPULAR_LEAVES) get a shallow 5-page refresh (8 min).
+# Math: HANDOFF.md "2 lakh plan".
 on:
   schedule:
     - cron: "15 * * * *" # hourly, at :15 UTC
@@ -54,7 +55,7 @@ jobs:
       IN_CATEGORY: ${{ github.event.inputs.category }}
       IN_MAX_PAGES: ${{ github.event.inputs.max_pages }}
       MATRIX_STORE: ${{ matrix.store }}
-      SCRAPE_TIME_BUDGET_MIN: "40" # slice crawl; + popular 8 min + setup ~3 min < 60 min job timeout
+      SCRAPE_TIME_BUDGET_MIN: "42" # slice crawl; + popular 8 min + setup ~3 min < 60 min job timeout
     steps:
       - name: Validate inputs and skip stores not requested
         id: gate
@@ -108,8 +109,8 @@ jobs:
         id: due
         if: steps.gate.outputs.run == 'true' && github.event.inputs.category == ''
         run: |
-          npx tsx src/gate.ts others "$MATRIX_STORE" 32 | sed 's/^run=/others=/' >> "$GITHUB_OUTPUT"
-          # slice=k/32 comes from a round-robin counter (refresh_state), so any refresh interval covers all 32 slices.
+          npx tsx src/gate.ts others "$MATRIX_STORE" 40 | sed 's/^run=/others=/' >> "$GITHUB_OUTPUT"
+          # slice=k/40 comes from a round-robin counter (refresh_state), so any refresh interval covers all 40 slices.
           npx tsx src/gate.ts popular "$MATRIX_STORE" | sed 's/^run=/popular=/' >> "$GITHUB_OUTPUT"
 
       - name: Crawl ${{ matrix.store }} slice ${{ steps.due.outputs.slice }}
