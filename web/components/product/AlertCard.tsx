@@ -18,15 +18,24 @@ export function AlertCard({ productId, price, effective }: { productId: string; 
   const [bis, setBis] = useState(true);
   const [hp, setHp] = useState("");
   const [pending, start] = useTransition();
+  const [done, setDone] = useState(false);
 
   const submit = () => {
     const value = target === "custom" ? Number(custom) : target;
     if (!value || value <= 0) return toast("Enter a target price");
     if (!/^\S+@\S+\.\S+$/.test(email)) return toast("Enter your email. Alerts start by email.");
     start(async () => {
-      // Sending is not live yet (Part 6). Push and WhatsApp come later; email is required for now.
+      // Email sends today; Notification and WhatsApp are saved as preferences for later.
       const res = await createAlert({ productId, targetPrice: value, channels, email: email || null, backInStock: bis, website: hp });
-      toast(res.ok ? `Saved at ${inr(value)}. We'll email you when alerts go live.` : res.error ?? "Could not save alert");
+      if (!res.ok) return toast(res.error ?? "Could not save alert");
+      setDone(true);
+      toast(
+        res.status === "active"
+          ? `Alert set at ${inr(value)}. We'll email you when it drops.`
+          : res.status === "confirm"
+            ? `Alert set at ${inr(value)}. Tap the link we emailed you to confirm.`
+            : `Alert set at ${inr(value)}. We'll email you a confirm link shortly.`,
+      );
     });
   };
 
@@ -62,7 +71,7 @@ export function AlertCard({ productId, price, effective }: { productId: string; 
         <button type="button" className={`pd-sw2${bis ? " pd-on" : ""}`} role="switch" aria-checked={bis} aria-label="Back-in-stock alert" onClick={() => setBis((v) => !v)} />
       </div>
       <button type="button" className="pd-bigb pd-buy" style={{ width: "100%", marginTop: 14, position: "relative" }} disabled={pending} onClick={submit}>
-        {pending ? "Saving…" : "Set Alert"}
+        {pending ? "Saving…" : done ? "Alert set ✓" : "Set Alert"}
       </button>
     </div>
   );

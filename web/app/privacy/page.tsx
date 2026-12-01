@@ -34,7 +34,7 @@ export default function PrivacyPage() {
       </ul>
 
       <h2>Who we share it with</h2>
-      <p>Only service providers that run the site for us: Supabase (database, Mumbai region), Vercel (hosting) and, when email alerts go live, an email delivery provider. When you click a store link you leave ApnaKart, and the store and affiliate network handle your visit under their own privacy policies.</p>
+      <p>Only service providers that run the site for us: Supabase (database, Mumbai region), Vercel (hosting) and an email delivery provider (Brevo or Resend) that sends our alert emails. When you click a store link you leave ApnaKart, and the store and affiliate network handle your visit under their own privacy policies.</p>
 
       <h2>Your rights</h2>
       <p>Under the DPDP Act you can ask us to tell you what data we hold about you, correct it, delete it, or nominate another person to act for you. You can also raise a grievance with us. To do any of this, email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> from the address concerned. We will reply within 7 days and delete data within 30 days of a valid request. If you are not satisfied, you may complain to the Data Protection Board of India.</p>

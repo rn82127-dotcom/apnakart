@@ -1,0 +1,45 @@
+name: Email alerts
+
+on:
+  schedule:
+    - cron: "5,35 * * * *" # every 30 minutes
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "1 = queue only, send nothing"
+        required: false
+        default: "0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alerts
+  cancel-in-progress: false
+
+jobs:
+  alerts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: scraper
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      SITE_URL: https://apanakart.vercel.app
+      EMAIL_PROVIDER: ${{ secrets.EMAIL_PROVIDER }}
+      BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      DRY_RUN: ${{ github.event.inputs.dry_run == '1' && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scraper/package-lock.json
+      - run: npm ci
+      - run: npx tsx src/alerts.ts

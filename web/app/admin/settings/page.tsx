@@ -4,6 +4,7 @@ import { ClockIcon, PulseIcon, ShieldCheckIcon, TagIcon } from "@/components/ico
 import { saveSettings } from "./actions";
 import { categoryTree, getDeliveryRulesAdmin, getRefData, getSettings, pendingCount, requireAdminPage } from "@/lib/admin";
 import { timeAgo } from "@/lib/format";
+import { PROVIDERS, readAffiliateSettings } from "@/lib/affiliate";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Settings" };
@@ -13,7 +14,7 @@ const STORE_NAMES: Record<string, string> = { flipkart: "Flipkart", shopsy: "Sho
 export default async function AdminSettingsPage(props: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const searchParams = await props.searchParams;
   const admin = await requireAdminPage();
-  const [s, refs, pending, delivery] = await Promise.all([getSettings(), getRefData(), pendingCount(), getDeliveryRulesAdmin()]);
+  const [s, refs, pending, delivery, aff] = await Promise.all([getSettings(), getRefData(), pendingCount(), getDeliveryRulesAdmin(), readAffiliateSettings()]);
   const roots = categoryTree(refs.categories);
   const othersHours = Math.round((s.refresh.others / 60) * 10) / 10;
   const stamp = (k: string) => (s.updatedAt[k] ? `Updated ${timeAgo(s.updatedAt[k])}` : "Default");
@@ -101,6 +102,33 @@ export default async function AdminSettingsPage(props: { searchParams: Promise<{
                 </label>,
               ];
             })}
+          </div>
+        </section>
+
+        <section className="ad-card">
+          <div className="ad-ch">
+            <div className="ad-tile ad-t-gr ad-tile-sm"><TagIcon size={22} style={{ color: "#fff" }} /></div>
+            <h2>Affiliate links</h2>
+            <div className="ad-r ad-mut">{aff.updatedAt ? `Updated ${timeAgo(aff.updatedAt)}` : "Default"}</div>
+          </div>
+          <div className="ad-form">
+            {refs.stores.map((st) => (
+              <label key={`aff${st.id}`}>{st.name} <small>network used by /go</small>
+                <select name={`aff_${st.slug}`} defaultValue={aff.cfg.stores[st.slug] ?? "cuelinks"}>
+                  {PROVIDERS.map((p) => <option key={p} value={p}>{p === "none" ? "None (plain store link)" : p[0].toUpperCase() + p.slice(1)}</option>)}
+                </select>
+              </label>
+            ))}
+            <label>Cuelinks channel ID <small>cid</small>
+              <input name="aff_cuelinks_cid" defaultValue={aff.cfg.cuelinks.cid} pattern="[0-9A-Za-z_-]{1,40}" required />
+            </label>
+            <label className="ad-wide">INRDeals link template <small>https link with {"{url}"} where the store link goes (blank until approved)</small>
+              <input name="aff_inrdeals_template" defaultValue={aff.cfg.inrdeals.template} placeholder="https://inr.deals/track?id=XXXX&src=apnakart&url={url}" />
+            </label>
+            <label className="ad-wide">Admitad link template <small>https deeplink with {"{url}"} (blank until approved)</small>
+              <input name="aff_admitad_template" defaultValue={aff.cfg.admitad.template} placeholder="https://ad.admitad.com/g/XXXX/?ulp={url}" />
+            </label>
+            <p className="ad-hint ad-wide">A store set to INRDeals or Admitad with no template gets the plain store link (no commission). Changes reach /go within 5 minutes. Check links in Affiliate Links.</p>
           </div>
         </section>
 

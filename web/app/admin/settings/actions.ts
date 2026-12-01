@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { adminClient, getRefData, getSettings } from "@/lib/admin";
+import { PROVIDERS, clearAffiliateCache, type Provider } from "@/lib/affiliate";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const back = (flash: Record<string, string>) => redirect(`/admin/settings?${new URLSearchParams(flash)}`);
@@ -54,6 +55,28 @@ export async function saveSettings(fd: FormData) {
   ];
   const { error } = await sb!.from("settings").upsert(rows, { onConflict: "key" });
   if (error) back({ error: `Could not save: ${error.message}` });
+
+  // Affiliate provider per store.
+  {
+    const { stores } = await getRefData();
+    const storesCfg: Record<string, Provider> = {};
+    for (const st of stores) {
+      const p = str(fd, `aff_${st.slug}`) || "cuelinks";
+      if (!(PROVIDERS as readonly string[]).includes(p)) back({ error: `${st.name}: unknown affiliate network.` });
+      storesCfg[st.slug] = p as Provider;
+    }
+    const cid = str(fd, "aff_cuelinks_cid");
+    if (!/^[0-9A-Za-z_-]{1,40}$/.test(cid)) back({ error: "Cuelinks channel ID looks wrong." });
+    const tpl = (k: string, name: string) => {
+      const t = str(fd, k);
+      if (t && !(/^https:\/\/\S+$/.test(t) && t.includes("{url}"))) back({ error: `${name} template must be an https link containing {url}.` });
+      return t;
+    };
+    const value = { stores: storesCfg, cuelinks: { cid }, inrdeals: { template: tpl("aff_inrdeals_template", "INRDeals") }, admitad: { template: tpl("aff_admitad_template", "Admitad") } };
+    const { error: ea } = await sb!.from("settings").upsert({ key: "affiliate", value, updated_at: now }, { onConflict: "key" });
+    if (ea) back({ error: `Could not save affiliate settings: ${ea.message}` });
+    clearAffiliateCache();
+  }
 
   // Delivery estimates per store (blank fee = unknown, no estimate shown on the product page).
   const { stores } = await getRefData();

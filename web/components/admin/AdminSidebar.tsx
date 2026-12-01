@@ -4,7 +4,7 @@ import {
   BarsIcon, BoxIcon, HomeIcon, LogoutIcon, PulseIcon, SettingsIcon, ShieldCheckIcon, SparkIcon, TagIcon, TreeIcon, UploadIcon, UsersIcon,
 } from "@/components/icons";
 
-export type AdminSection = "dashboard" | "approval" | "products" | "import" | "categories" | "coupons" | "analytics" | "runs" | "settings";
+export type AdminSection = "dashboard" | "approval" | "products" | "import" | "categories" | "coupons" | "analytics" | "runs" | "affiliate" | "settings";
 
 const NAV: { key: AdminSection; href: string; label: string; Icon: typeof HomeIcon }[] = [
   { key: "dashboard", href: "/admin", label: "Dashboard", Icon: HomeIcon },
@@ -15,6 +15,7 @@ const NAV: { key: AdminSection; href: string; label: string; Icon: typeof HomeIc
   { key: "coupons", href: "/admin/coupons", label: "Coupons & Offers", Icon: TagIcon },
   { key: "analytics", href: "/admin/analytics", label: "Clicks Analytics", Icon: BarsIcon },
   { key: "runs", href: "/admin/runs", label: "Scrape Runs", Icon: PulseIcon },
+  { key: "affiliate", href: "/admin/affiliate", label: "Affiliate Links", Icon: SparkIcon },
   { key: "settings", href: "/admin/settings", label: "Settings", Icon: SettingsIcon },
 ];
 

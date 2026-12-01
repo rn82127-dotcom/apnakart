@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "crawl": "tsx src/index.ts --resume",
     "match": "tsx src/match.ts",
+    "alerts": "tsx src/alerts.ts",
     "test": "tsx --test test/*.test.ts"
   },
   "dependencies": {
