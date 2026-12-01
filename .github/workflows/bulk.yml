@@ -37,7 +37,7 @@ jobs:
       SHOPSY_PROXY_URL: ${{ secrets.SHOPSY_PROXY_URL }}
       JIOMART_PROXY_URL: ${{ secrets.JIOMART_PROXY_URL }}
       AUTO_APPROVE: ${{ secrets.AUTO_APPROVE }}
-      CRAWL_PROGRESS_FILE: ${{ runner.temp }}/bulk/crawl-progress.json
+      CRAWL_PROGRESS_FILE: /home/runner/bulk/crawl-progress.json
       IN_STORES: ${{ github.event.inputs.stores }}
       IN_TARGET: ${{ github.event.inputs.target }}
     steps:
@@ -51,7 +51,7 @@ jobs:
       - name: Restore progress
         uses: actions/cache/restore@v4
         with:
-          path: ${{ runner.temp }}/bulk
+          path: /home/runner/bulk
           key: bulk-progress-${{ github.run_id }}
           restore-keys: bulk-progress-
       - name: Bulk crawl (stops at target, size guard, or 290 min)
@@ -71,5 +71,5 @@ jobs:
         if: always()
         uses: actions/cache/save@v4
         with:
-          path: ${{ runner.temp }}/bulk
+          path: /home/runner/bulk
           key: bulk-progress-${{ github.run_id }}
