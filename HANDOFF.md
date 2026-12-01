@@ -173,3 +173,110 @@ BuyHatke-style price comparison + deals site. Only products up to ₹999. No Mee
 - /api/assistant uses the DB rate limiter.
 - keepalive.yml re-enables scheduled workflows every 2 weeks (60-day inactivity rule).
 - README updated, .env.example files added.
+
+## 2 lakh plan (v18, 2026-12-01): grow DB1 as far as it stays fast → target 1.2 lakh products
+The owner changed the goal from a hard 2 lakh to "as many products as the free DB1 holds while staying fast".
+Recommendation: **1,20,000 approved products** (`npm run bulk` default `--target`), size guard `max_db_mb = 400`.
+
+### Measured on live DB1 (read-only, 2026-12-01 ~20:40 IST)
+- DB 223 MB; 68,545 products, 69,379 offers, 68,294 cards. Postgres 17.12, shared_buffers 224 MB, work_mem 2 MB.
+- product_cards_mv 82.8 MB (517 B rows, 47.9 MB of indexes), products 81.1 MB (images[] repeated image_url on every
+  row: 165 B), offers 30.2 MB, product_match 16.4 MB → **~3.07 KB per product** + ~13 MB fixed.
+- Speed is bound by RAM, not disk: the same count over product_cards_mv took 937 ms cold vs 36 ms warm.
+- Site search (title/brand/category name `ilike` on the mv) was a sequential scan: 350 ms warm on 68k cards.
+- pg_cron `refresh-product-cards`: 32 runs, avg 13.2 s, max 21.2 s. The product_cards query itself is 1.57 s; the rest
+  is the CONCURRENTLY diff, which scales with row width.
+- **Scraping is not reaching DB1:** last scrape_runs row 07:19 UTC (12:49 IST) 1 Dec, no `refresh_state` row in
+  settings, and most offers were last checked 30 Nov 09:00–10:00 UTC. With the 72 h rule, ~38k listings drop out from
+  ~3 Dec 14:30–15:30 IST unless the hourly Action runs against DB1. Check GitHub → Actions → "Scrape prices" (secrets
+  SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY must be DB1 `tpkbkrygykzzvckincyn`) before anything else.
+
+### What v18 changes
+- 0015_more_categories.sql: 9 new roots (Accessories, Gadgets, Personal Care, Home & Living, Stationery, Sports &
+  Fitness, Pet Supplies, Car & Bike, Baby Care) + 96 leaves → 21 roots, **150 leaves**, each with a search_query.
+  `category_fill_images()` gives roots without a photo the image of their most-rated live product (end of 0015, daily
+  pg_cron 04:10 IST, and at the end of `npm run bulk`); until then the web shows the logo, never a broken image.
+- 0016_slim_db1.sql (header has the per-table numbers):
+  - product_cards_mv keeps only filter/sort/count/price columns (199 B rows). Display text comes from the new view
+    `product_cards_list` (mv LEFT JOIN products on the primary key). Counts never touch products (join removed);
+    search runs on products_title_trgm_idx + products_brand_trgm_idx + products_category_idx (live EXPLAIN: 12–150 ms).
+  - images: main + 3 extras max, empty when it only repeats image_url; specs: 12 keys, values ≤ 120 chars; a trigger
+    keeps both for every writer.
+  - Dropped indexes nothing needs (justified in the file): products_status_idx, products_popularity_idx,
+    offers_price_idx, offers_store_product_id_idx, offers_last_checked_idx, product_cards_mv_slug, product_cards_mv_store.
+    offers fillfactor 90 → the hourly "same price" refresh is a HOT update (no index bloat). All listing, category,
+    search and sort indexes stay.
+  - batch_counts reads the mv (was the slow product_cards view on every home page).
+  - `db_size_mb()`, settings `max_db_mb` = 400, daily prune of cron.job_run_details (7 days).
+- web/lib/data.ts reads `product_cards_list` when it exists, else the old wide mv (works before and after 0016).
+  Category names come from the categories list; search uses `category_id.in.(…)` for category-name matches.
+- Scraper: default 50 pages (settings `scrape_limits.per_run_max_pages` still wins; live value is 40). Size guard:
+  above max_db_mb the scraper only refreshes offers of known products and logs `[guard] …`. Admin item caps now limit
+  NEW products per run (refreshing is never capped, so a slice no longer stops early and leaves leaves stale).
+  Croma skips categories it does not sell instead of logging a failure per leaf. Crawl engine moved to src/lib/crawl.ts.
+- `npm run bulk`: resumable bulk crawl (src/bulk.ts), thinnest categories first, stops at --target or the size guard.
+
+### Expected size per product (after 0016 + vacuum)
+| | before | after |
+|---|---|---|
+| product_cards_mv | 1.21 KB | ~0.78 KB |
+| products (+ trigram, slug, pk indexes) | 1.18 KB | ~1.02 KB |
+| offers | 0.44 KB | ~0.38 KB |
+| product_match | 0.24 KB | 0.24 KB |
+| **total** | **3.07 KB** | **~2.42 KB** (+ ~15% steady-state bloat ≈ 2.8 KB) |
+
+Today's 68.5k products: 223 MB → ~180 MB after 0016 + VACUUM FULL (~200 MB with plain VACUUM only; the freed space
+is reused by new rows either way).
+
+### Why 1.2 lakh (not 2 lakh) on the free plan
+- Disk: 120k × 2.42 KB + 13 MB ≈ 303 MB, ~340 MB with bloat → 60 MB under the 400 MB guard, 160 MB under the 500 MB
+  hard limit. Disk alone would allow ~1.39 lakh at the guard. Without 0016 the same 120k would be ~430 MB.
+- RAM (the speed limit): the hot set for listings + search is the lean mv + its indexes (~0.78 KB), the products heap
+  (~0.44 KB), products pk/slug (~0.14 KB) and the two trigram indexes (~0.36 KB) ≈ 1.7 KB/product → ~205 MB at 120k,
+  just inside 224 MB shared_buffers. At 150k it is ~260 MB and listings start hitting disk (cold reads were 25× slower).
+- mv refresh: lean rows halve the CONCURRENTLY diff (PGlite benchmark: 0.51× the wide mv's refresh time on 30k rows).
+  Estimate ≈ 1.6 s query + 5.9 s diff = ~7.5 s at 68k (from 13.2 s today) → **~13 s average, ~21 s worst at 120k**,
+  the same as today; ~22 s / ~35 s at 2 lakh.
+- Queries at 120k (warm): sorted/filtered page of 32 via the mv indexes 2–5 ms (independent of size); exact counts
+  ~25 ms (lean heap 24 MB vs 35 MB today); mixed feed = 21 per-root counts (one pass in total) + small index reads;
+  search 12–150 ms via trigram (was 350 ms at 68k and would be ~600 ms at 120k); product page by slug < 5 ms.
+- 2 lakh needs Supabase Pro (8 GB disk, more RAM) or a second card DB; nothing in v18 blocks that.
+
+### Freshness at ~150 leaves × 5 stores (scrape.yml)
+- Measured from scrape_runs: ~200 Flipkart items/min ≈ 12 s per page (2.5–6 s polite delay + fetch + DB upsert +
+  matching). Proxied stores (Shopsy/Snapdeal/JioMart via Vercel bom1) are similar.
+- 40 slices (≤ 4 leaves). Each hourly run per store: slice crawl (budget 42 min; worst case 4 × 50 pages × 12 s =
+  40 min; with the live 40-page cap 32 min) + popular refresh (8 min) + setup (~3 min) < 60 min job timeout.
+- Gate: due when `others / 40` minutes have passed (others = 360 → every hour). A full cycle is 40 runs ≈ **40 h per
+  leaf × store** (≤ 48 h target, 32 h margin before the 72 h stale cutoff). Keep admin "others" ≤ 2400 min.
+- GitHub limits: public repo → free minutes; 6 store jobs + verify per hour, well under 20 concurrent jobs; each job
+  < 1 h (cap 6 h). Popular roots now have ~36 leaves, more than the 8 min popular refresh covers: they are still
+  refreshed by the slices; trim admin → Settings → Popular categories to leaf slugs if you want them hourly.
+- Verify job: 60 oldest offers per hour (unchanged).
+
+### Apply on live, in this order
+1. **Fix the hourly scrape first** (see "Scraping is not reaching DB1" above).
+2. Push this repo state (web + scraper + workflows) to GitHub main. scrape.yml now uses 40 slices.
+3. Migration 0015 (safe any time, idempotent): SQL editor → paste `supabase/migrations/0015_more_categories.sql` → Run.
+   Check: `select count(*) filter (where parent_id is not null) from categories;` → 150.
+4. Deploy the web app (data.ts changed; it works on the old and the new schema): `cd web && npx vercel deploy --prod`.
+5. Migration 0016 in a quiet hour (02:00–05:00 IST), as one script (SQL editor, or
+   `psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/0016_slim_db1.sql`). Takes ~1–2 min (the
+   images backfill rewrites every products row); listings wait only during the final mv rebuild (~5–10 s). Peak size
+   during the run ≈ 223 + 70 (new row versions) + 53 (new mv) ≈ 350 MB, under 500.
+   Check: `select public.db_size_mb(); select count(*) from product_cards_list;` (≈ 68k) and open the site: home,
+   a category, search "bottle", a product page, admin.
+6. `supabase/maintenance/vacuum_db1.sql`: STEP 1 lines one at a time (no locks). Optional STEP 2 (VACUUM FULL
+   products, then offers; each locks its table for ~10–60 s) to give the space back. Expected after: ~180 MB.
+7. Bulk crawl from any Linux box (Node 22, `scraper/.env` with SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SCRAPE_SECRET,
+   SHOPSY_/SNAPDEAL_/JIOMART_PROXY_URL):
+   ```bash
+   cd scraper && npm ci
+   npm run bulk -- --stores flipkart,croma --target 120000        # direct stores first
+   npm run bulk -- --stores shopsy,snapdeal,jiomart --target 120000 # proxied (Vercel bom1)
+   # or all at once: npm run bulk     (re-run the same command to resume; Ctrl-C saves progress)
+   ```
+   +51k products at ~600 new items/min across stores is a few hours; it stops at 120k approved or at 400 MB.
+   Watch: `select public.db_size_mb(), (select count(*) from products where status='approved');`
+   Expected at 120k: ~300–340 MB, mv refresh ~13 s (check `cron.job_run_details` for refresh-product-cards).
+8. After the bulk crawl: plain `vacuum (analyze)` on products, offers, product_match (step 6, STEP 1).

@@ -4,7 +4,7 @@ Price comparison and deals for products **up to ₹999** across Flipkart, Shopsy
 
 ```
 web/        Next.js 16 site + admin (App Router, React 19, TypeScript)
-supabase/   migrations/ 0001–0014 for DB1 (hot: products, offers, settings...), cold/0001_cold.sql for DB2
+supabase/   migrations/ 0001–0016 for DB1 (hot: products, offers, settings...), cold/0001_cold.sql for DB2
             (price_history, clicks, product_views; DB1 reads them via postgres_fdw)
 scraper/    Node/TypeScript scraper (tsx), run by GitHub Actions; also the alert worker (src/alerts.ts)
 .github/    workflows/ scrape.yml (hourly), alerts.yml (every 30 min), backup.yml (daily, encrypted)
@@ -29,7 +29,8 @@ With no Supabase env the site renders from `web/lib/mock.ts`, and `/admin` opens
    supabase link --project-ref <ref>
    supabase db push
    ```
-   or run every file in `supabase/migrations/` in order (0001 → 0014) in the SQL editor.
+   or run every file in `supabase/migrations/` in order (0001 → 0016) in the SQL editor (0016: deploy the web app first,
+   then run `supabase/maintenance/vacuum_db1.sql`; see HANDOFF.md "2 lakh plan").
    The cold DB (second project) gets `supabase/cold/0001_cold.sql`; then set the fdw server/user mapping in 0011.
 3. Create the admin user under Authentication → Users (email + password) and add that email to `ADMIN_EMAILS`.
 
@@ -68,16 +69,20 @@ cp .env.example .env && npm install
 DRY_RUN=1 npx tsx src/index.ts --store flipkart --category earrings   # parse only
 npx tsx src/index.ts --store snapdeal --category jewellery             # root slug = all its leaves
 npm run crawl                                    # all stores × all leaves, resumes from crawl-progress.json
+npm run bulk -- --stores flipkart,croma --target 120000   # grow the catalogue; stops at the target or the size guard
 ```
+
+Size guard: above `settings.max_db_mb` (default 400 MB, `db_size_mb()` from migration 0016) the scraper only refreshes
+offers of known products and creates no new ones.
 
 Category-driven: the scraper loads every leaf category (`parent_id` not null) and its `search_query` from Supabase
 (fallback: the copy in `src/lib/categories.ts`) and assigns products to the leaf. Per store × leaf it crawls page after
-page until a page has 0 new items ≤ ₹999, the store returns nothing, 2 pages fail in a row, or `SCRAPE_MAX_PAGES` (25).
+page until a page has 0 new items ≤ ₹999, the store returns nothing, 2 pages fail in a row, or the page cap (admin → Settings, else `SCRAPE_MAX_PAGES`, else 50).
 2.5–6 s random delay between requests; 403/429/529 → back off, then skip the store if it persists.
 Progress (store, category, pages, items) is kept in `scraper/crawl-progress.json`; `--resume` continues from it.
 
-GitHub Actions (`.github/workflows/scrape.yml`) runs hourly: hour H crawls slice `H % 6` of the leaves on every store
-(each store × category refreshes about every 6 h), plus a 5-page refresh of popular leaves every other hour. Repo secrets:
+GitHub Actions (`.github/workflows/scrape.yml`) runs hourly: each run crawls the next of 40 slices of the ~150 leaves on
+every store (each store × category refreshes about every 40 h), plus a 5-page refresh of popular leaves. Repo secrets:
 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SCRAPE_SECRET`, `SNAPDEAL_PROXY_URL`, `SHOPSY_PROXY_URL`, `JIOMART_PROXY_URL`,
 `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `AUTO_APPROVE`.
 
