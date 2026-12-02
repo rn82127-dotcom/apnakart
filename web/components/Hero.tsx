@@ -12,7 +12,7 @@ export function Hero(_props: { productCount: number; dropsToday: number; feature
           <h1 id="hero-h">
             Right price, <em>right</em><br />store, <em>every time</em>
           </h1>
-          <p className="sub">Compare prices across Flipkart, Shopsy and Snapdeal. Save more, shop smarter!</p>
+          <p className="sub">Compare prices across Flipkart, Shopsy, JioMart, Snapdeal and Croma. Save more, shop smarter!</p>
           <Link className="btn-shop" href="#store">Shop Now <ArrowIcon /></Link>
         </div>
         <div className="hero-stores" aria-label="Stores we compare">
