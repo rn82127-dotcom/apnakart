@@ -316,11 +316,62 @@ function memPage(items: ProductCard[], f: ListFilters, leafs: string[] | null, c
 
 const empty = (f: ListFilters): ListResult => ({ items: [], total: 0, page: f.page, pageSize: f.pageSize, hasMore: false });
 
+
+/* ---------- one-call RPCs for the mixed feed (migration 0017) ---------- */
+// Cloudflare Workers free allows 50 sub-requests per request; the per-group queries need ~26.
+
+function rpcFilterArgs(f: ListFilters, leafs: string[] | null, useDisc: boolean) {
+  const toks = searchTokens(f.q);
+  return {
+    p_max: Math.min(f.max, MAX_PRICE),
+    p_stores: f.stores.length ? f.stores : null,
+    p_leafs: leafs,
+    p_rate: f.rate || null,
+    p_drop: !!f.dropOnly,
+    p_coupon: !!f.coupon,
+    p_disc: f.disc && useDisc ? f.disc : null,
+    p_tokens: toks.length ? toks : null,
+    p_tokcats: toks.length ? toks.map((t) => catIdsFor(t).join(",")) : null,
+  };
+}
+
+let rpcMissing = false;
+async function rpcCounts(src: Src, f: ListFilters, leafs: string[] | null, useDisc: boolean, col: string): Promise<Map<string | null, number> | null> {
+  if (rpcMissing) return null;
+  const { data, error } = await run(src.sb.rpc("cards_group_counts", { p_col: col, ...rpcFilterArgs(f, leafs, useDisc) }));
+  if (error) {
+    if (error.code === "PGRST202" || error.code === "42883") rpcMissing = true;
+    logErr("rpc counts", error);
+    return null;
+  }
+  return new Map(((data ?? []) as { k: string | null; c: number }[]).map((r) => [r.k ?? null, Number(r.c)]));
+}
+
+async function rpcMixRows(
+  src: Src, f: ListFilters, leafs: string[] | null, useDisc: boolean, col: string, ord: string, asc: boolean,
+  windows: { k: string | null; ranges: [number, number][] }[],
+): Promise<Map<string | null, Row[]> | null> {
+  const specs = windows.flatMap(({ k, ranges }) => ranges.map(([a, b]) => ({ gk: k, a, b })));
+  const { data, error } = await run(src.sb.rpc("cards_mix_rows", { p_col: col, p_ord: ord, p_asc: asc, p_specs: specs, ...rpcFilterArgs(f, leafs, useDisc) }));
+  if (error) {
+    logErr("rpc mix rows", error);
+    return null;
+  }
+  const out = new Map<string | null, Row[]>();
+  for (const r of (data ?? []) as { k: string | null; r: Row }[]) {
+    const k = r.k ?? null;
+    if (!out.has(k)) out.set(k, []);
+    out.get(k)!.push(r.r);
+  }
+  return out;
+}
+
 /** Mixed feed: round-robin across category groups, daily-seeded group order and in-group rotation. */
 async function mixedPage(src: Src, f: ListFilters, leafs: string[] | null, useDisc: boolean, cats: Category[]): Promise<ListResult> {
   const { col, keys } = groupingFor(leafs, cats);
   const day = istDay();
-  const counts = await Promise.all(
+  const rpc = src.lean && src.grouped ? await rpcCounts(src, f, leafs, useDisc, col) : null;
+  const counts = rpc ? keys.map((k) => rpc.get(k ?? null) ?? 0) : await Promise.all(
     keys.map(async (k) => {
       let q = applyFilters(src.sb.from(src.table).select("id", { count: "exact", head: true }), f, leafs, useDisc);
       q = k == null ? q.is(col, null) : q.eq(col, k);
@@ -363,7 +414,22 @@ async function mixedPage(src: Src, f: ListFilters, leafs: string[] | null, useDi
   const ORDERS: [string, boolean][] = [["id", true], ["id", false], ["offer_id", true], ["offer_id", false]];
   const [ordCol, ordAsc] = ORDERS[hashStr(day) % ORDERS.length];
   const fetched = new Map<string | null, Map<number, ProductCard>>();
-  await Promise.all(
+  const windows = [...need.entries()].map(([k, { from, to }]) => {
+    const g = groups.find((x) => x.k === k)!;
+    const rot = hashStr(`${day}|${k}`) % g.c;
+    const len = to - from + 1;
+    const start = (rot + from) % g.c;
+    const ranges: [number, number][] = start + len <= g.c ? [[start, start + len - 1]] : [[start, g.c - 1], [0, len - (g.c - start) - 1]];
+    return { k, from, ranges };
+  });
+  const rpcRows = rpc ? await rpcMixRows(src, f, leafs, useDisc, col, ordCol, ordAsc, windows) : null;
+  if (rpcRows) {
+    for (const { k, from } of windows) {
+      const m = new Map<number, ProductCard>();
+      (rpcRows.get(k) ?? []).forEach((row, i) => row.slug && m.set(from + i, toCard(row)));
+      fetched.set(k, m);
+    }
+  } else await Promise.all(
     [...need.entries()].map(async ([k, { from, to }]) => {
       const g = groups.find((x) => x.k === k)!;
       const rot = hashStr(`${day}|${k}`) % g.c;

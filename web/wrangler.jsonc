@@ -1,10 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "my",
+  "account_id": "75ac16a4869eb71f979a77f853e4b13d",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "09433b800542442880d9379e45e585ef" }],
+  "d1_databases": [{ "binding": "NEXT_INC_CACHE_D1", "database_name": "apnakart-cache", "database_id": "426cdb84-06f0-43cc-9592-13946121d065" }],
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "my" }]
 }
