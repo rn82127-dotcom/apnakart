@@ -73,7 +73,7 @@ export async function runAffiliateCheck(): Promise<AffiliateCheck[]> {
         .maybeSingle();
       const base = { storeId: Number(st.id), storeSlug: String(st.slug), storeName: String(st.name), checkedAt: new Date().toISOString() };
       if (!offer) {
-        out.push({ ...base, provider: cfg.stores[st.slug] ?? "cuelinks", startUrl: null, finalUrl: null, hops: [], ok: false, reason: "No in-stock offer to test" });
+        out.push({ ...base, provider: cfg.stores[st.slug] ?? "none", startUrl: null, finalUrl: null, hops: [], ok: false, reason: "No in-stock offer to test" });
         return;
       }
       const built = buildAffiliateUrl(offer.url, st.slug, cfg);

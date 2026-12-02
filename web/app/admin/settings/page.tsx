@@ -114,16 +114,13 @@ export default async function AdminSettingsPage(props: { searchParams: Promise<{
           <div className="ad-form">
             {refs.stores.map((st) => (
               <label key={`aff${st.id}`}>{st.name} <small>network used by /go</small>
-                <select name={`aff_${st.slug}`} defaultValue={aff.cfg.stores[st.slug] ?? "cuelinks"}>
+                <select name={`aff_${st.slug}`} defaultValue={aff.cfg.stores[st.slug] ?? "none"}>
                   {PROVIDERS.map((p) => <option key={p} value={p}>{p === "none" ? "None (plain store link)" : p[0].toUpperCase() + p.slice(1)}</option>)}
                 </select>
               </label>
             ))}
-            <label>Cuelinks channel ID <small>cid</small>
-              <input name="aff_cuelinks_cid" defaultValue={aff.cfg.cuelinks.cid} pattern="[0-9A-Za-z_-]{1,40}" required />
-            </label>
             <label className="ad-wide">INRDeals link template <small>https link with {"{url}"} where the store link goes (blank until approved)</small>
-              <input name="aff_inrdeals_template" defaultValue={aff.cfg.inrdeals.template} placeholder="https://inr.deals/track?id=XXXX&src=apnakart&url={url}" />
+              <input name="aff_inrdeals_template" defaultValue={aff.cfg.inrdeals.template} placeholder="Optional. Empty = built-in linkinr.com link (campaign + inventory Ag0UBR)" />
             </label>
             <label className="ad-wide">Admitad link template <small>https deeplink with {"{url}"} (blank until approved)</small>
               <input name="aff_admitad_template" defaultValue={aff.cfg.admitad.template} placeholder="https://ad.admitad.com/g/XXXX/?ulp={url}" />

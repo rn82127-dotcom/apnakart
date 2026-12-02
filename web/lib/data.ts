@@ -106,7 +106,9 @@ function logErr(where: string, error: unknown) {
 
 /** Roots with a photo in public/img (cat-<slug>.jpg). Other roots without image_url show the logo until
  *  category_fill_images() (migration 0015) gives them a product photo. */
-const CAT_IMAGES = new Set(["earbuds", "jewellery", "fashion", "kitchen", "mobile-covers", "beauty", "toys", "home-decor", "footwear", "watches", "bags", "smartwatches"]);
+const CAT_IMAGES = new Set(["earbuds", "jewellery", "fashion", "kitchen", "mobile-covers", "beauty", "toys", "home-decor", "footwear", "watches", "bags", "smartwatches", "stationery", "pet-supplies", "car-bike", "baby-care"]);
+/** Roots whose local photo always wins over the DB image (the DB one was a random product or missing). */
+const CAT_IMAGE_FIRST = new Set(["stationery", "pet-supplies", "car-bike", "baby-care"]);
 
 export async function getCategories(): Promise<Category[]> {
   const sb = getPublicClient();
@@ -116,8 +118,9 @@ export async function getCategories(): Promise<Category[]> {
   const rows = data ?? [];
   const byId = new Map(rows.map((r) => [r.id, r]));
   const img = (r: Row): string => {
-    if (r.image_url) return r.image_url;
     const root = r.parent_id ? byId.get(r.parent_id) : r;
+    if (root && CAT_IMAGE_FIRST.has(root.slug)) return `/img/cat-${root.slug}.jpg`;
+    if (r.image_url) return r.image_url;
     if (root?.image_url) return root.image_url;
     const slug = root?.slug ?? r.slug;
     return CAT_IMAGES.has(slug) ? `/img/cat-${slug}.jpg` : "/img/logo.webp";

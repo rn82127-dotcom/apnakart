@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     "Compare prices across Flipkart, Shopsy, JioMart and Snapdeal. Price history, coupons and price-drop alerts for products under ₹999.",
   openGraph: { siteName: SITE_NAME, type: "website", locale: "en_IN" },
   alternates: { canonical: "/" },
-  other: { "cuelinks-verification": "VERIFY-CL-XDVYLIGD" },
+  other: { "mitgo-verification": "ce188562-490f-4084-9ee0-67422b8e5c8f" },
 };
 
 export const viewport: Viewport = { themeColor: "#1B1F5E", width: "device-width", initialScale: 1 };

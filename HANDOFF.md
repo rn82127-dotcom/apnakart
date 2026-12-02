@@ -280,3 +280,16 @@ is reused by new rows either way).
    Watch: `select public.db_size_mb(), (select count(*) from products where status='approved');`
    Expected at 120k: ~300–340 MB, mv refresh ~13 s (check `cron.job_run_details` for refresh-product-cards).
 8. After the bulk crawl: plain `vacuum (analyze)` on products, offers, product_match (step 6, STEP 1).
+
+## v19 (1 Dec 2026, 22:45 IST)
+- Store icons: new uncropped icons for Flipkart, Snapdeal, Shopsy, Croma (`web/public/img/stores/*-icon.webp`); StoreLogo uses them; CSS `object-fit:contain`.
+- Filter sidebar: only 10 root categories, then "See more (N)" / "See less" (`components/Listing.tsx`, SIDE_CATS = 10). Selected categories always stay visible.
+- Category photos added: stationery, pet-supplies, car-bike, baby-care (`web/public/img/cat-*.jpg`), forced in `lib/data.ts` (CAT_IMAGE_FIRST).
+- INRDeals: account active. Access granted: JioMart (Zc4YCr), Myntra (cXLVcq), Ajio (TCIa8W). Flipkart (qmVTBs) needs access request; Snapdeal paused; Shopsy/Croma not on INRDeals. Inventory id Ag0UBR. Link format `https://linkinr.com/?campaign_id=<id>&inventory_id=Ag0UBR&url=<encoded>`. Default: JioMart + Myntra → INRDeals, others stay Cuelinks. If the DB settings row "affiliate" overrides this, switch in Admin → Settings → Affiliate. Payout details (UPI/bank, phone, address) still empty in INRDeals profile.
+- Correction (user, 1 Dec 23:12): Cuelinks Flipkart campaign is NOT paused. Flipkart stays on Cuelinks. Test: /go → linksredirect.com → plain flipkart.com URL with no affid param (from a server IP); confirm the click shows in Cuelinks dashboard.
+
+## v20 (1 Dec 2026, 23:55 IST) — Cuelinks removed
+- Cuelinks checked in dashboard: Flipkart, Shopsy, Snapdeal, Croma campaigns "Paused by the advertiser" → no commission. Owner asked to remove Cuelinks.
+- lib/affiliate.ts: providers now inrdeals | admitad | none. Defaults: jiomart, myntra, ajio → inrdeals; flipkart, shopsy, snapdeal, croma, amazon → none (plain link) until a network approves them. Old DB values "cuelinks" are ignored (fall back to defaults).
+- Admin settings: Cuelinks cid field removed. Cuelinks verification meta tag removed from layout.
+- Next: INRDeals Flipkart access request (campaign qmVTBs); Admitad ad space under review.

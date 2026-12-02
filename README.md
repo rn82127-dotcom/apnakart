@@ -51,7 +51,6 @@ With no Supabase env the site renders from `web/lib/mock.ts`, and `/admin` opens
 | `AUTO_APPROVE` | scraper | `1` = publish new products immediately instead of the admin queue |
 | `BREVO_API_KEY` or `RESEND_API_KEY` | web, alerts worker | Email alerts. `EMAIL_PROVIDER` (brevo/resend) optional |
 | `EMAIL_FROM` | web, alerts worker | Verified sender, e.g. `ApnaKart <alerts@yourdomain.in>` |
-| `CUELINKS_CID` | web | Fallback only; the per-store affiliate setup is in Admin → Settings |
 | `SUPABASE_DB_URL`, `SUPABASE_COLD_DB_URL`, `BACKUP_PASSPHRASE` | backup workflow | Session pooler strings (port 5432) for DB1 and DB2 |
 
 ## Deploy to Vercel

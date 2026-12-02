@@ -387,3 +387,10 @@ button.cat{font:inherit;line-height:inherit}
 }
 @media (min-width:861px) and (max-width:1100px){.hero h1{font-size:36px}.hero-stores{left:56%}.hs,.hs-sd{height:44px;font-size:15px}.hs img,.hs-sd img,.sy-mark{width:22px;height:22px}.hero>img.hero-art{max-height:230px}}
 @media (max-width:600px){.hero-deco .s1,.hero-deco .s2{display:none}}
+/* Store icons: never crop (1 Dec 2026) */
+img.sb,img.sbg,img.slogo,img.pd-badge,img.cp-slogo{object-fit:contain;background:#fff;overflow:visible}
+.sb-wrap{overflow:visible}
+.pd-slogo{overflow:visible}.pd-slogo img.pd-badge{width:34px;height:34px;border-radius:8px}
+/* Filter sidebar: "See more" categories */
+.side .fcat-more{display:block;margin:6px 0 4px;padding:4px 0;font:600 13px var(--font-inter);color:var(--blue,#2F5BEA);background:none;border:0;cursor:pointer;text-align:left}
+.side .fcat-more:hover{text-decoration:underline}

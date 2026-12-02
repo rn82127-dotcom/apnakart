@@ -29,7 +29,7 @@ export default async function AdminAffiliatePage(props: { searchParams: Promise<
           <SubmitButton>Run link check</SubmitButton>
           <span className="ad-mut">Takes up to a minute. Networks are set per store in <Link className="ad-lnk" href="/admin/settings">Settings</Link>.</span>
         </form>
-        <p className="ad-hint">Cuelinks store campaigns are paused right now, so no commission comes in until they are active. Conversions and commission come from each network&apos;s own reports, not from our database.</p>
+        <p className="ad-hint">Flipkart, Shopsy, Snapdeal and Croma send plain store links until an affiliate network approves them. Conversions and commission come from each network&apos;s own reports, not from our database.</p>
       </section>
 
       <section className="ad-card ad-tcard" style={{ marginTop: 16 }}>

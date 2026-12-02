@@ -30,6 +30,9 @@ interface Props {
 /** Same-page header searches (router.push to the current URL) arrive here as an event. */
 export const SEARCH_EVENT = "ak-search";
 
+/** Root categories shown in the filter sidebar before "See more". */
+const SIDE_CATS = 10;
+
 export function Listing({ initial, categories, batch: initialBatch, tabs = false, title, base = {}, categoryFilter = "all", pageSize = PAGE_SIZE }: Props) {
   const [batch, setBatch] = useState(initialBatch);
   const pageBase = useMemo(() => ({ ...base, max: batch, pageSize }), [base, batch, pageSize]);
@@ -42,6 +45,7 @@ export function Listing({ initial, categories, batch: initialBatch, tabs = false
   const [hasMore, setHasMore] = useState(initial.hasMore);
   const [loading, setLoading] = useState(false);
   const [drawer, setDrawer] = useState(false);
+  const [allCats, setAllCats] = useState(false);
   const [open, setOpen] = useState<Set<string>>(new Set());
   const abort = useRef<AbortController | null>(null);
   const initialKey = useRef(filtersToParams(defaultFilters({ ...base, max: initialBatch, pageSize })).toString());
@@ -219,7 +223,7 @@ export function Listing({ initial, categories, batch: initialBatch, tabs = false
           {categoryFilter === "all" && roots.length > 0 && (
             <>
               <h5>Category</h5>
-              {roots.map((r) => {
+              {(allCats ? roots : roots.filter((r, i) => i < SIDE_CATS || f.cats.includes(r.slug) || kids(r.id).some((k) => f.cats.includes(k.slug)))).map((r) => {
                 const subs = kids(r.id);
                 const rootOn = f.cats.includes(r.slug);
                 const isOpen = open.has(r.slug) || subs.some((s) => f.cats.includes(s.slug));
@@ -255,6 +259,11 @@ export function Listing({ initial, categories, batch: initialBatch, tabs = false
                   </div>
                 );
               })}
+              {roots.length > SIDE_CATS && (
+                <button type="button" className="fcat-more" aria-expanded={allCats} onClick={() => setAllCats((v) => !v)}>
+                  {allCats ? "See less" : `See more (${roots.length - SIDE_CATS})`}
+                </button>
+              )}
             </>
           )}
 

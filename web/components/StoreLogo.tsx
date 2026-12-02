@@ -9,6 +9,8 @@ const ICON: Partial<Record<StoreSlug, string>> = {
   snapdeal: "/img/stores/snapdeal-icon.webp",
   myntra: "/img/stores/myntra-icon.webp",
   jiomart: "/img/stores/jiomart-icon.webp",
+  shopsy: "/img/stores/shopsy-icon.webp",
+  croma: "/img/stores/croma-icon.webp",
 };
 
 export function StoreLogo({ store, size = 18, className = "slogo" }: { store: StoreSlug; size?: number; className?: string }) {
