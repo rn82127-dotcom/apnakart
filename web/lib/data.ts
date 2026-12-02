@@ -183,8 +183,9 @@ const searchTokens = (q: string) =>
     .toLowerCase()
     .split(/\s+/)
     .map((t) => t.replace(/[^\p{L}\p{N}]/gu, ""))
-    .filter(Boolean)
+    .filter((t) => t.length > 1 && !SEARCH_STOP.has(t))
     .slice(0, 6);
+const SEARCH_STOP = new Set(["for", "the", "and", "with", "of", "in", "on", "a", "an", "to", "under", "below", "best", "buy", "online", "price", "rs"]);
 
 /**
  * Where product cards are read from, best first:

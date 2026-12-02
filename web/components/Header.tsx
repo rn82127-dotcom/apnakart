@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { HeaderSearch } from "./HeaderSearch";
-import { TagIcon, TicketIcon, TrendIcon, UserIcon } from "./icons";
+import { TagIcon, TicketIcon, TrendIcon } from "./icons";
 import { WishlistLink } from "./WishlistLink";
 import { CategoryMenu, NavTabs } from "./HeaderNav";
 import { getCategories } from "@/lib/data";
@@ -20,11 +20,6 @@ export async function Header() {
         </nav>
         <div className="hicons">
           <WishlistLink />
-          <Link href="/wishlist" className="hic hic-acc" aria-label="Account: your saved products (no sign-in needed)">
-            <UserIcon size={20} />
-            <span>Account</span>
-          </Link>
-          <WishlistLink variant="cart" />
         </div>
       </div>
       <div className="wrap hdr-nav">
