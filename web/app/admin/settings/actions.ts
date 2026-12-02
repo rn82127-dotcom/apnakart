@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { adminClient, getRefData, getSettings } from "@/lib/admin";
-import { PROVIDERS, clearAffiliateCache, type Provider } from "@/lib/affiliate";
+import { PROVIDERS, clearAffiliateCache, isAdmitadLink, type Provider } from "@/lib/affiliate";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const back = (flash: Record<string, string>) => redirect(`/admin/settings?${new URLSearchParams(flash)}`);
@@ -70,7 +70,14 @@ export async function saveSettings(fd: FormData) {
       if (t && !(/^https:\/\/\S+$/.test(t) && t.includes("{url}"))) back({ error: `${name} template must be an https link containing {url}.` });
       return t;
     };
-    const value = { stores: storesCfg, inrdeals: { template: tpl("aff_inrdeals_template", "INRDeals") }, admitad: { template: tpl("aff_admitad_template", "Admitad") } };
+    const admitadLinks: Record<string, string> = {};
+    for (const st of stores) {
+      const l = str(fd, `aff_admitad_link_${st.slug}`);
+      if (!l) continue;
+      if (!isAdmitadLink(l)) back({ error: `${st.name}: Admitad link must be an https link.` });
+      admitadLinks[st.slug] = l;
+    }
+    const value = { stores: storesCfg, inrdeals: { template: tpl("aff_inrdeals_template", "INRDeals") }, admitad: { template: tpl("aff_admitad_template", "Admitad"), links: admitadLinks } };
     const { error: ea } = await sb!.from("settings").upsert({ key: "affiliate", value, updated_at: now }, { onConflict: "key" });
     if (ea) back({ error: `Could not save affiliate settings: ${ea.message}` });
     clearAffiliateCache();

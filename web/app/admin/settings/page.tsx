@@ -125,6 +125,11 @@ export default async function AdminSettingsPage(props: { searchParams: Promise<{
             <label className="ad-wide">Admitad link template <small>https deeplink with {"{url}"} (blank until approved)</small>
               <input name="aff_admitad_template" defaultValue={aff.cfg.admitad.template} placeholder="https://ad.admitad.com/g/XXXX/?ulp={url}" />
             </label>
+            {refs.stores.map((st) => (
+              <label key={`adl${st.id}`}>{st.name} Admitad deeplink <small>from the programme's Deeplink tool (…/g/ID/), blank if not joined</small>
+                <input name={`aff_admitad_link_${st.slug}`} defaultValue={aff.cfg.admitad.links[st.slug] ?? ""} placeholder="https://ad.admitad.com/g/XXXX/" />
+              </label>
+            ))}
             <p className="ad-hint ad-wide">A store set to INRDeals or Admitad with no template gets the plain store link (no commission). Changes reach /go within 5 minutes. Check links in Affiliate Links.</p>
           </div>
         </section>

@@ -8,14 +8,31 @@ export type Provider = (typeof PROVIDERS)[number];
 export interface AffiliateConfig {
   stores: Record<string, Provider>;
   inrdeals: { template: string };
-  admitad: { template: string };
+  /** links: per-store Admitad deeplink (each Admitad programme has its own /g/<id>/ link). */
+  admitad: { template: string; links: Record<string, string> };
 }
 
 export const AFFILIATE_DEFAULTS: AffiliateConfig = {
   stores: { flipkart: "none", shopsy: "none", snapdeal: "none", jiomart: "inrdeals", myntra: "inrdeals", ajio: "inrdeals", croma: "none", amazon: "none" },
   inrdeals: { template: "" },
-  admitad: { template: "" },
+  admitad: { template: "", links: {} },
 };
+
+/** Accepts an Admitad link as a full template with {url} or a bare https deeplink base (…/g/<id>/). */
+export function isAdmitadLink(v: string): boolean {
+  return /^https:\/\/\S+$/.test(v);
+}
+function normalizeLinks(v: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (v && typeof v === "object") for (const [k, t] of Object.entries(v as Record<string, unknown>)) { const x = String(t ?? "").trim(); if (x && isAdmitadLink(x)) out[k] = x; }
+  return out;
+}
+/** Puts the encoded store link into an Admitad link: {url} slot, an existing ulp=, or a new ulp= parameter. */
+export function fillAdmitad(link: string, enc: string): string {
+  if (link.includes("{url}")) return link.replace("{url}", enc);
+  if (/[?&]ulp=/.test(link)) return link.replace(/([?&]ulp=)[^&]*/, `$1${enc}`);
+  return link + (link.includes("?") ? "&" : "?") + "ulp=" + enc;
+}
 
 export function normalizeAffiliate(v: unknown): AffiliateConfig {
   const o = (v && typeof v === "object" ? v : {}) as Partial<AffiliateConfig>;
@@ -24,7 +41,7 @@ export function normalizeAffiliate(v: unknown): AffiliateConfig {
   return {
     stores,
     inrdeals: { template: String(o.inrdeals?.template ?? "") },
-    admitad: { template: String(o.admitad?.template ?? "") },
+    admitad: { template: String(o.admitad?.template ?? ""), links: normalizeLinks(o.admitad?.links) },
   };
 }
 
@@ -56,6 +73,7 @@ export function buildAffiliateUrl(url: string, storeSlug: string | null | undefi
   if (NETWORK_HOST.test(host) || /amazon\./.test(host)) return { url, provider: "none" };
   const provider: Provider = (storeSlug && cfg.stores[storeSlug]) || "none";
   const enc = encodeURIComponent(url);
+  if (provider === "admitad" && storeSlug && cfg.admitad.links[storeSlug]) return { url: fillAdmitad(cfg.admitad.links[storeSlug], enc), provider };
   if (provider === "inrdeals" || provider === "admitad") {
     const tpl = cfg[provider].template.trim();
     // A template is only used when it is a real https link with a {url} slot; otherwise send the plain store link.
