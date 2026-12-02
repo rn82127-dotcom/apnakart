@@ -95,7 +95,8 @@ export async function upsertItems(items: ScrapedItem[], ids: Awaited<ReturnType<
       rating: i.rating ?? null,
       rating_count: i.ratingCount ?? 0,
       // Rule-based auto-approve from settings (lib/settings.ts); everything else goes to the approval queue.
-      status: autoApproves(i, i.categorySlug ? ids.category.get(i.categorySlug) : null) ? "approved" : "pending",
+      // A price under ₹10 is almost always a scrape glitch (₹0.01, ₹4 placeholders): never auto-approve it.
+      status: i.price >= 10 && autoApproves(i, i.categorySlug ? ids.category.get(i.categorySlug) : null) ? "approved" : "pending",
     }));
     // ignoreDuplicates: never overwrite an existing product (e.g. reset an approved one back to pending).
     const { error: e2 } = await db().from("products").upsert(rows, { onConflict: "slug", ignoreDuplicates: true });

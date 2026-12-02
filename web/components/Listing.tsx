@@ -8,6 +8,9 @@ import { inr } from "@/lib/format";
 import { defaultFilters, filtersToParams, PAGE_SIZE, parseFilters, SORTS, type ListFilters, type ListResult, type SortKey } from "@/lib/listing";
 import { BATCHES } from "@/lib/site";
 import { STORE_LIST } from "@/lib/stores";
+
+// Stores offered as filters: Myntra stays hidden until its products are scraped (it has none yet).
+const FILTER_STORES = STORE_LIST.filter((s) => s.slug !== "myntra");
 import type { Category, ProductCard as P, StoreSlug } from "@/lib/types";
 
 interface Props {
@@ -44,6 +47,7 @@ export function Listing({ initial, categories, batch: initialBatch, tabs = false
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(initial.hasMore);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState<null | (() => void)>(null);
   const [drawer, setDrawer] = useState(false);
   const [allCats, setAllCats] = useState(false);
   const [open, setOpen] = useState<Set<string>>(new Set());
@@ -55,6 +59,7 @@ export function Listing({ initial, categories, batch: initialBatch, tabs = false
     const ctl = new AbortController();
     abort.current = ctl;
     setLoading(true);
+    setFailed(null);
     try {
       const qs = filtersToParams({ ...filters, page: p }, {}, true).toString();
       const res = await fetch(`/api/products?${qs}`, { signal: ctl.signal });
@@ -69,7 +74,13 @@ export function Listing({ initial, categories, batch: initialBatch, tabs = false
       setHasMore(r.hasMore);
       setPage(p);
     } catch (e) {
-      if ((e as Error).name !== "AbortError") console.error("[listing]", e);
+      if ((e as Error).name !== "AbortError") {
+        console.error("[listing]", e);
+        // Never leave the old products on screen as if the filter had applied: show a retry instead.
+        if (!append) setItems([]);
+        setHasMore(false);
+        setFailed(() => () => load(filters, p, append));
+      }
     } finally {
       if (abort.current === ctl) setLoading(false);
     }
@@ -212,7 +223,7 @@ export function Listing({ initial, categories, batch: initialBatch, tabs = false
           <div className="rv"><b>₹0 – {inr(maxDraft)}</b></div>
 
           <h5>Store</h5>
-          {STORE_LIST.map((s) => (
+          {FILTER_STORES.map((s) => (
             <label key={s.slug}>
               <input type="checkbox" checked={f.stores.includes(s.slug)} onChange={() => set({ stores: toggleIn(f.stores, s.slug as StoreSlug) })} />
               <StoreLogo store={s.slug} className="sbg" size={18} />
@@ -321,7 +332,12 @@ export function Listing({ initial, categories, batch: initialBatch, tabs = false
             {items.map((p) => (
               <ProductCard key={p.id} p={p} variant={f.dropOnly && p.drop > 0 ? "drop" : "listing"} />
             ))}
-            {!items.length && !loading && <div className="empty">No products match these filters. Try clearing a few.</div>}
+            {failed && !loading && (
+              <div className="empty">
+                Couldn&apos;t load products. <button type="button" className="btn-saf" onClick={() => failed()}>Try again</button>
+              </div>
+            )}
+            {!items.length && !loading && !failed && <div className="empty">No products match these filters. Try clearing a few.</div>}
           </div>
           {hasMore && (
             <div className="lm">

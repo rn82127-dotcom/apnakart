@@ -10,7 +10,7 @@ export const revalidate = 3600; // product_cards_mv refreshes hourly
 
 export const metadata: Metadata = {
   title: "Price drops today: products under ₹999 that just got cheaper",
-  description: "Products under ₹999 whose price fell since our last check across Flipkart, Shopsy, JioMart and Snapdeal.",
+  description: "Products under ₹999 whose price fell since our last check across Flipkart, Shopsy, JioMart, Snapdeal and Croma.",
   alternates: { canonical: "/price-drops" },
 };
 

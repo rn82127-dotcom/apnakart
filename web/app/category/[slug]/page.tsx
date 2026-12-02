@@ -20,7 +20,7 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   const c = cats.find((x) => x.slug === params.slug);
   if (!c) return { title: "Category not found" };
   const title = `${c.name} under ₹999: compare prices`;
-  const description = `Best ${c.name.toLowerCase()} deals under ₹999. Compare prices across Flipkart, Shopsy, JioMart and Snapdeal, with price history and coupons.`;
+  const description = `Best ${c.name.toLowerCase()} deals under ₹999. Compare prices across Flipkart, Shopsy, JioMart, Snapdeal and Croma, with price history and coupons.`;
   return { title, description, alternates: { canonical: `/category/${c.slug}` }, openGraph: { title, description } };
 }
 
@@ -48,7 +48,7 @@ export default async function CategoryPage(props: { params: Promise<{ slug: stri
         <div className="page-head">
           <h1>{category.name} under ₹999</h1>
           <p>
-            {feed.total.toLocaleString("en-IN")} products compared across Flipkart, Shopsy, JioMart and Snapdeal. Prices updated several times a day.
+            {feed.total.toLocaleString("en-IN")} products compared across Flipkart, Shopsy, JioMart, Snapdeal and Croma. Prices updated several times a day.
           </p>
           {subs.length > 0 && (
             <div className="batch-links" aria-label={`${category.name} sub-categories`}>

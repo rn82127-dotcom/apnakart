@@ -108,7 +108,7 @@ export function AssistantPanel() {
         <div className="asst-body" ref={body}>
           {!msgs.length && (
             <div className="asst-hello">
-              <p>Tell me what you need and your budget. I'll find the best deals under ₹999 across Flipkart, Shopsy, JioMart and Snapdeal.</p>
+              <p>Tell me what you need and your budget. I'll find the best deals under ₹999 across Flipkart, Shopsy, JioMart, Snapdeal and Croma.</p>
               <div className="asst-sugg">
                 {SUGGESTIONS.map((s) => (
                   <button type="button" key={s} onClick={() => ask(s)}>{s}</button>

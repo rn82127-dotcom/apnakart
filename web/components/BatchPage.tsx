@@ -8,7 +8,7 @@ import { BATCHES, SITE_NAME } from "@/lib/site";
 
 export function batchMetadata(limit: number): Metadata {
   const title = `Best deals under ₹${limit}: compare prices across stores`;
-  const description = `Hand-picked products under ₹${limit} from Flipkart, Shopsy, JioMart and Snapdeal. Compare store prices, see price history and grab coupons on ${SITE_NAME}.`;
+  const description = `Hand-picked products under ₹${limit} from Flipkart, Shopsy, JioMart, Snapdeal and Croma. Compare store prices, see price history and grab coupons on ${SITE_NAME}.`;
   return {
     title,
     description,
@@ -28,7 +28,7 @@ export async function BatchPage({ limit }: { limit: number }) {
         <div className="page-head">
           <h1>Products under ₹{limit}</h1>
           <p>
-            {feed.total.toLocaleString("en-IN")} deals under ₹{limit}, compared across Flipkart, Shopsy, JioMart and Snapdeal.
+            {feed.total.toLocaleString("en-IN")} deals under ₹{limit}, compared across Flipkart, Shopsy, JioMart, Snapdeal and Croma.
             Prices updated several times a day.
           </p>
           <div className="batch-links">

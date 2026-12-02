@@ -41,12 +41,12 @@ export async function adminClient(): Promise<SupabaseClient | null> {
 export async function refreshPublic(sb: SupabaseClient | null): Promise<string | null> {
   let note: string | null = null;
   if (sb) {
-    const req = await sb.rpc("request_product_cards_refresh");
+    const req = await sb.rpc("request_product_cards_refresh", { p_force: true });
     if (req.error) {
       // Migration 0004 not applied: refresh directly.
       const { error } = await sb.rpc("refresh_product_cards");
       if (error) note = `site refresh failed: ${error.message}; the 15-minute job will pick it up`;
-    } else if (req.data === "scheduled") {
+    } else if (req.data === "scheduled" || req.data === "pending") {
       const until = Date.now() + 20_000;
       await new Promise((r) => setTimeout(r, 1500));
       let pending = true;

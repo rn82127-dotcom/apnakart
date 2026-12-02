@@ -9,7 +9,7 @@ import { STORES } from "@/lib/stores";
 export const revalidate = 3600; // product_cards_mv refreshes hourly
 
 export const metadata: Metadata = {
-  title: "Coupons and bank offers for Flipkart, Shopsy, JioMart and Snapdeal",
+  title: "Coupons and bank offers for Flipkart, Shopsy, JioMart, Snapdeal and Croma",
   description: "Active coupon codes and bank offers, grouped by store. Copy a code in one tap.",
   alternates: { canonical: "/coupons" },
 };

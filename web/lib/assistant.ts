@@ -246,7 +246,7 @@ async function aiAnswer(question: string, ctx: AssistantContext, products: Produ
           {
             role: "system",
             content:
-              "You are ApnaKart's shopping assistant for products under ₹999 on Flipkart, Shopsy, JioMart and Snapdeal. " +
+              "You are ApnaKart's shopping assistant for products under ₹999 on Flipkart, Shopsy, JioMart, Snapdeal and Croma. " +
               "Answer in the user's language (English or Hinglish). In 2-4 short sentences recommend the best 1-3 products ONLY from the JSON list, " +
               "by their number, with price and store, and say why (price, discount, rating). Never invent products, prices, specs or features the list does not show. " +
               "If the user asked for a feature the list cannot confirm (like battery life), say they should check it on the product page. No markdown.",
