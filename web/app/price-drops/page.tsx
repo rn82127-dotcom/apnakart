@@ -6,7 +6,7 @@ import { RecentlyViewed } from "@/components/RecentlyViewed";
 import { getCategories, getDropCount, queryProducts } from "@/lib/data";
 import { MAX_PRICE } from "@/lib/site";
 
-export const revalidate = 1800;
+export const revalidate = 3600; // product_cards_mv refreshes hourly
 
 export const metadata: Metadata = {
   title: "Price drops today: products under ₹999 that just got cheaper",

@@ -4,7 +4,12 @@
 //
 // Table (create once in the D1 database):
 //   CREATE TABLE IF NOT EXISTS inc_cache (k TEXT PRIMARY KEY, v TEXT NOT NULL, m INTEGER NOT NULL)
+//
+// A miss falls back to the pages prerendered at build time, which scripts/cf-deploy.sh copies into
+// the Worker's static assets (cdn-cgi/_next_cache, readable only by the Worker). So no page has to
+// be rendered on the Worker on its first visit after a deploy.
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import staticAssetsCache from "@opennextjs/cloudflare/overrides/incremental-cache/static-assets-incremental-cache";
 
 type D1 = {
   prepare(sql: string): { bind(...a: unknown[]): { first<T>(): Promise<T | null>; run(): Promise<unknown> } };
@@ -29,10 +34,14 @@ const cache = {
     if (!d) return null;
     try {
       const row = await d.prepare("SELECT v, m FROM inc_cache WHERE k = ?").bind(keyOf(key, cacheType)).first<{ v: string; m: number }>();
-      if (!row) return null;
-      return { value: JSON.parse(row.v), lastModified: row.m };
+      if (row) return { value: JSON.parse(row.v), lastModified: row.m };
     } catch (e) {
       console.error("d1 cache get", e);
+    }
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      return (await staticAssetsCache.get(key, cacheType as any)) as any;
+    } catch {
       return null;
     }
   },

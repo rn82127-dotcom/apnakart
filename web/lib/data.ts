@@ -3,6 +3,8 @@
  * Supabase reads go through the `product_cards` and `batch_counts` views (see supabase/migrations).
  */
 import "server-only";
+import { cache as reqCache } from "react";
+import { unstable_cache } from "next/cache";
 import { getPublicClient, getServiceClient, getServiceReadClient, isSupabaseConfigured } from "./supabase";
 import {
   MOCK_CATEGORIES,
@@ -250,7 +252,8 @@ async function run(q: Q): Promise<{ data: any; error: any; count: number | null 
 function applyFilters(query: Q, f: ListFilters, leafs: string[] | null, useDiscCol: boolean): Q {
   query = query.lte("price", Math.min(f.max, MAX_PRICE));
   if (groupedCards) query = query.eq("is_primary", true);
-  if (f.stores.length) query = groupedCards ? query.overlaps("store_slugs", f.stores) : query.in("store_slug", f.stores);
+  // A store filter shows cards whose best (shown) offer is at that store, so the card logo matches the filter.
+  if (f.stores.length) query = query.in("store_slug", f.stores);
   if (leafs) query = query.in("category_slug", leafs);
   if (f.rate) query = query.gte("rating", f.rate);
   if (f.dropOnly) query = query.gt("drop", 0);
@@ -338,7 +341,7 @@ function rpcFilterArgs(f: ListFilters, leafs: string[] | null, useDisc: boolean)
 let rpcMissing = false;
 async function rpcCounts(src: Src, f: ListFilters, leafs: string[] | null, useDisc: boolean, col: string): Promise<Map<string | null, number> | null> {
   if (rpcMissing) return null;
-  const { data, error } = await run(src.sb.rpc("cards_group_counts", { p_col: col, ...rpcFilterArgs(f, leafs, useDisc) }));
+  const { data, error } = await run((getServiceReadClient() ?? src.sb).rpc("cards_group_counts", { p_col: col, ...rpcFilterArgs(f, leafs, useDisc) }));
   if (error) {
     if (error.code === "PGRST202" || error.code === "42883") rpcMissing = true;
     logErr("rpc counts", error);
@@ -352,7 +355,7 @@ async function rpcMixRows(
   windows: { k: string | null; ranges: [number, number][] }[],
 ): Promise<Map<string | null, Row[]> | null> {
   const specs = windows.flatMap(({ k, ranges }) => ranges.map(([a, b]) => ({ gk: k, a, b })));
-  const { data, error } = await run(src.sb.rpc("cards_mix_rows", { p_col: col, p_ord: ord, p_asc: asc, p_specs: specs, ...rpcFilterArgs(f, leafs, useDisc) }));
+  const { data, error } = await run((getServiceReadClient() ?? src.sb).rpc("cards_mix_rows", { p_col: col, p_ord: ord, p_asc: asc, p_specs: specs, ...rpcFilterArgs(f, leafs, useDisc) }));
   if (error) {
     logErr("rpc mix rows", error);
     return null;
@@ -518,9 +521,34 @@ async function hasPopularData(): Promise<boolean> {
 }
 
 export async function queryProducts(input: Partial<ListFilters> = {}): Promise<ListResult> {
+  const f = defaultFilters(input);
+  try {
+    // Same filters within 10 minutes reuse one result (stored in the ISR data cache), so "Load more"
+    // and store filters do not hit Supabase on every click. The day is part of the key (daily mix order).
+    return await cachedQuery(JSON.stringify({ ...f, day: istDay() }));
+  } catch {
+    return queryProductsUncached(f);
+  }
+}
+
+async function queryProductsUncached(input: Partial<ListFilters>): Promise<ListResult> {
   const [res, hasPopular] = await Promise.all([queryProductsInner(input), hasPopularData()]);
   return { ...res, hasPopular };
 }
+
+class NotCacheable extends Error {}
+const cachedQuery = unstable_cache(
+  async (key: string): Promise<ListResult> => {
+    const f = JSON.parse(key) as ListFilters & { day?: string };
+    delete f.day;
+    const res = await queryProductsUncached(f);
+    // A page past the end is fine to cache; an empty page with a non-zero total means a query failed.
+    if (!res.items.length && res.total > f.page * f.pageSize) throw new NotCacheable("partial result");
+    return res;
+  },
+  ["queryProducts-v1"],
+  { revalidate: 600, tags: ["products"] },
+);
 
 async function queryProductsInner(input: Partial<ListFilters> = {}): Promise<ListResult> {
   const f = defaultFilters(input);
@@ -736,7 +764,9 @@ export async function getDeliveryRules(): Promise<Map<string, DeliveryRule>> {
   return map;
 }
 
-export async function getProductDetail(slug: string): Promise<ProductDetail | null> {
+export const getProductDetail = reqCache(getProductDetailRaw);
+
+async function getProductDetailRaw(slug: string): Promise<ProductDetail | null> {
   const sb = getPublicClient();
   if (!sb) return mockProductDetail(slug);
 

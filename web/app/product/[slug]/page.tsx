@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import "@/styles/product.css";
@@ -50,7 +51,6 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
   if (!d) notFound();
   const { card, offers } = d;
   const under = similarCeiling(card.price);
-  const similar = await getSimilar(card, 24, under);
 
   const live = offers.filter((o) => o.inStock && !o.stale);
   const best = live[0] ?? offers[0];
@@ -217,7 +217,10 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
             </div>
           </div>
 
-          <SimilarProducts items={similar} under={under} slug={card.slug} />
+          <Suspense fallback={null}>
+            {/* Streams in after the main product block, so the page shows without waiting for it. */}
+            <SimilarAsync card={card} under={under} />
+          </Suspense>
           <RecentlyViewed exclude={card.slug} variant="pdp" />
         </div>
         {best && (
@@ -229,4 +232,9 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
       </div>
     </SiteShell>
   );
+}
+
+async function SimilarAsync({ card, under }: { card: Parameters<typeof getSimilar>[0]; under: number }) {
+  const similar = await getSimilar(card, 24, under);
+  return <SimilarProducts items={similar} under={under} slug={card.slug} />;
 }

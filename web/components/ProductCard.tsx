@@ -15,11 +15,11 @@ export function ProductCard({ p, variant = "listing" }: { p: P; variant?: "listi
         <WishlistHeart id={p.id} />
         <span className="sb-wrap"><StoreLogo store={p.store} size={20} className="sb" /></span>
         {p.storeCount > 1 && <span className="stc">{p.storeCount} stores</span>}
-        <Link href={`/product/${p.slug}`} aria-label={p.title} tabIndex={-1}>
+        <Link prefetch={false} href={`/product/${p.slug}`} aria-label={p.title} tabIndex={-1}>
           <img src={p.image} alt={p.title} loading="lazy" />
         </Link>
       </div>
-      <h4 title={p.title}><Link href={`/product/${p.slug}`}>{shortTitle(p.title)}</Link></h4>
+      <h4 title={p.title}><Link prefetch={false} href={`/product/${p.slug}`}>{shortTitle(p.title)}</Link></h4>
       {p.ratingCount > 0 ? (
         <div className="rate">
           <StarIcon />
@@ -37,7 +37,7 @@ export function ProductCard({ p, variant = "listing" }: { p: P; variant?: "listi
         <div className="dropln"><DownIcon size={12} />{inr(p.drop)} lower than before</div>
       )}
       <div className="cmp">
-        <Link href={`/product/${p.slug}#compare`} className="cmp-link"><CompareIcon size={15} />{p.storeCount > 1 ? `Compare ${p.storeCount} prices` : "Compare prices"}</Link>
+        <Link prefetch={false} href={`/product/${p.slug}#compare`} className="cmp-link"><CompareIcon size={15} />{p.storeCount > 1 ? `Compare ${p.storeCount} prices` : "Compare prices"}</Link>
       </div>
     </article>
   );

@@ -7,7 +7,7 @@ import { RecentlyViewed } from "@/components/RecentlyViewed";
 import { childCategories, getCategories, queryProducts } from "@/lib/data";
 import { MAX_PRICE } from "@/lib/site";
 
-export const revalidate = 600;
+export const revalidate = 3600; // product_cards_mv refreshes hourly
 
 // Pre-render root categories; sub-category pages render on first request (ISR).
 export async function generateStaticParams() {

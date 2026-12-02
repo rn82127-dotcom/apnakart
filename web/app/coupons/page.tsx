@@ -6,7 +6,7 @@ import { StoreBadge } from "@/components/StoreBadge";
 import { getCouponsByStore } from "@/lib/data";
 import { STORES } from "@/lib/stores";
 
-export const revalidate = 900;
+export const revalidate = 3600; // product_cards_mv refreshes hourly
 
 export const metadata: Metadata = {
   title: "Coupons and bank offers for Flipkart, Shopsy, JioMart and Snapdeal",
